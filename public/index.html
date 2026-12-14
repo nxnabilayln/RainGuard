@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f4f8ff">
+<title>RainGuard — Dashboard Jemuran Pintar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+:root{--blue:#3478f6;--blue2:#eaf2ff;--ink:#17243a;--muted:#718096;--bg:#f4f7fc;--white:#fff;--green:#15966b;--amber:#d18a12;--red:#df5260;--line:#e8edf5;--shadow:0 10px 30px rgba(32,67,125,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:92px}
+.app{max-width:520px;margin:auto;min-height:100vh;background:var(--bg)}
+header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);padding:17px 20px 14px}
+.headrow{display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.4px}.logo{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#65b7f2,#3478f6);display:grid;place-items:center;color:white;font-size:20px;box-shadow:0 5px 12px #3478f644}.online{font-size:11px;font-weight:700;color:var(--green);background:#e8f8f1;padding:7px 10px;border-radius:20px}
+main{padding:20px 17px 28px}.page{display:none;animation:fade .22s ease}.page.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:var(--blue);font-weight:800;margin:3px 0 7px}h1{font-size:25px;letter-spacing:-.7px;margin:0 0 6px}h2{font-size:16px;margin:0;font-weight:800}p.sub{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.alert-shortcut{border-color:#dce8fb}.card{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:var(--shadow);margin-top:15px}.cardhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.tag{font-size:11px;font-weight:750;padding:6px 9px;border-radius:20px;background:var(--blue2);color:var(--blue)}.tag.green{background:#e8f8f1;color:var(--green)}.tag.amber{background:#fff5df;color:var(--amber)}.tag.red{background:#fff0f1;color:var(--red)}
+.hero{background:linear-gradient(135deg,#3478f6,#65b8ed);color:white;border-radius:23px;padding:20px;position:relative;overflow:hidden;margin-top:17px;box-shadow:0 12px 25px #3478f633}.hero:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #ffffff30;border-radius:50%;right:-55px;top:-65px;box-shadow:0 0 0 22px #ffffff0c,0 0 0 45px #ffffff0a}.hero small{opacity:.85;font-weight:650}.hero h2{font-size:21px;margin:8px 0}.hero p{font-size:12px;line-height:1.5;opacity:.9;max-width:260px;margin:0}.heroicon{position:absolute;right:20px;bottom:16px;font-size:65px;opacity:.95}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}.metric{background:white;border:1px solid var(--line);border-radius:17px;padding:14px;box-shadow:var(--shadow)}.ico{width:32px;height:32px;border-radius:11px;background:var(--blue2);display:grid;place-items:center;color:var(--blue);font-size:16px;margin-bottom:11px}.metric label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.metric strong{font-size:18px;letter-spacing:-.4px}.metric small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.muted{color:var(--muted)}.tiny{font-size:11px}.divider{height:1px;background:var(--line);margin:14px 0}
+.progress{height:9px;background:#edf2fa;border-radius:10px;overflow:hidden;margin:11px 0 7px}.progress span{display:block;height:100%;width:18%;border-radius:10px;background:linear-gradient(90deg,#69b7ed,#3478f6)}
+.chart{height:125px;position:relative;margin-top:8px;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#edf1f7 31px)}.chart svg{width:100%;height:100%;overflow:visible}.legend{display:flex;gap:14px;font-size:10px;color:var(--muted);margin-top:10px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:var(--blue)}
+button{font:inherit;border:0;cursor:pointer}.btn{padding:12px 15px;border-radius:13px;font-weight:750;font-size:13px;background:var(--blue);color:white;box-shadow:0 5px 12px #3478f633}.btn.secondary{background:#edf3ff;color:var(--blue);box-shadow:none}.btn.outline{background:white;color:var(--blue);border:1px solid #dbe7ff;box-shadow:none}.btn.danger{background:#fff0f1;color:var(--red);box-shadow:none}.btnrow{display:flex;gap:9px}.btnrow .btn{flex:1}.btn.selected{background:var(--blue);color:#fff;box-shadow:0 5px 12px #3478f633}.btn:not(.selected).secondary{background:#edf3ff;color:var(--blue);box-shadow:none}
+.roofscene{height:220px;border-radius:17px;background:linear-gradient(180deg,#eaf4ff 0%,#f8fbff 72%,#e4effb 100%);position:relative;overflow:hidden;perspective:700px}.roofscene .sun{position:absolute;right:24px;top:16px;font-size:30px;z-index:5;transition:transform .25s,opacity .25s}.roofscene.rainy{background:linear-gradient(180deg,#b9cce0 0%,#dce8f5 68%,#e4effb 100%)}.roofscene.rainy .sun{transform:scale(.9);opacity:.95}.weather-caption{position:absolute;z-index:6;left:13px;top:13px;padding:6px 9px;border-radius:20px;background:#ffffffd9;color:#49627e;font-size:10px;font-weight:800;box-shadow:0 2px 8px #29476a12}.rain-streaks{display:none;position:absolute;inset:0;z-index:3;pointer-events:none;background:repeating-linear-gradient(105deg,transparent 0 25px,#74a8d555 26px 28px,transparent 29px 48px);animation:rainMove .7s linear infinite}.roofscene.rainy .rain-streaks{display:block}@keyframes rainMove{from{background-position:0 0}to{background-position:0 28px}}.laundry-bay{position:absolute;left:12%;right:12%;bottom:17px;height:145px;background:linear-gradient(145deg,#fff 0 48%,#f5f8fc 49%);border:2px solid #c9d9ed;border-bottom:0;border-radius:5px 5px 0 0;box-shadow:0 9px 0 #dce8f5;overflow:visible}.laundry-bay:before{content:"";position:absolute;left:-1px;top:0;width:30%;height:100%;background:linear-gradient(90deg,#dcecff,#f5f9ff);border-right:2px solid #c9d9ed;transform:skewY(-8deg);transform-origin:top right}.laundry-bay:after{content:"";position:absolute;right:-1px;top:0;width:30%;height:100%;background:linear-gradient(90deg,#f5f9ff,#dcecff);border-left:2px solid #c9d9ed;transform:skewY(8deg);transform-origin:top left}.clothesline{position:absolute;z-index:2;left:18%;right:18%;top:55px;height:2px;background:#c69b63;display:flex;justify-content:space-around;align-items:flex-start}.clothesline span{font-size:25px;transform:translateY(3px);filter:drop-shadow(0 2px 1px #0001)}.canopy{position:absolute;z-index:4;left:50%;top:-5px;width:100%;height:145px;transform:translateX(-50%);transform-origin:50% 0;clip-path:polygon(50% 0,100% 17%,100% 34%,50% 100%,0 34%,0 17%);background:repeating-linear-gradient(90deg,#12b9e9 0 10%,#32c8f1 10% 12%,#079ed8 12% 14%);border-top:5px solid #087fbf;box-shadow:0 8px 12px #1c6fa833;transition:height .55s cubic-bezier(.2,.8,.2,1),filter .3s}.canopy:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#087eb5 9.5% 10.2%,transparent 10.8% 20%);opacity:.65}.canopy:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:#087eb5;transform:translateX(-50%)}.canopy.open{height:28px;clip-path:polygon(18% 0,82% 0,88% 100%,12% 100%);filter:saturate(.9)}.canopy.closed{height:145px}.floor{position:absolute;z-index:1;left:8%;right:8%;bottom:0;height:30px;background:linear-gradient(180deg,#d8eaff,#bfd7f2);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
+.toggle{width:46px;height:26px;border-radius:20px;background:#d9e1ec;position:relative;cursor:pointer;transition:.2s}.toggle:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:white;top:3px;left:3px;box-shadow:0 1px 4px #0002;transition:.2s}.toggle.on{background:var(--blue)}.toggle.on:after{left:23px}
+.listitem{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0;padding-bottom:0}.bullet{width:9px;height:9px;border-radius:50%;background:var(--blue);margin-top:5px;flex-shrink:0}.bullet.amber{background:var(--amber)}.bullet.red{background:var(--red)}.listitem strong{font-size:12px;display:block;line-height:1.4}.listitem small{font-size:10px;color:var(--muted);display:block;margin-top:4px}
+.setting{padding:14px 0;border-bottom:1px solid var(--line)}.setting:last-child{border:0}.setting strong{font-size:13px}.setting p{font-size:11px;color:var(--muted);margin:4px 0 0;line-height:1.5}
+input[type=number]{width:88px;padding:9px;border:1px solid var(--line);border-radius:10px;font:inherit;color:var(--ink)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(255,255,255,.96);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 7px max(9px,env(safe-area-inset-bottom));z-index:10}
+nav button{background:transparent;color:#8793a5;display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 1px;border-radius:13px;font-size:9px;font-weight:700}nav button .navico{font-size:19px;line-height:1}nav button.active{color:var(--blue);background:#edf4ff}
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);background:#17243a;color:white;padding:11px 15px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.25s;z-index:20;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
+.note{background:#fff8e9;border:1px solid #f7e7bf;border-radius:13px;padding:12px;color:#876016;font-size:11px;line-height:1.5;margin-top:13px}
+@media(min-width:700px){body{padding:25px 0}.app{border-radius:25px;overflow:hidden;box-shadow:0 15px 60px #24416b20;min-height:850px}header{position:relative}nav{bottom:12px;width:calc(100% - 24px);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}main{padding-bottom:96px}.toast{bottom:100px}}
+.online.off{color:#6b7788;background:#eef1f6}
+.sim{display:grid;grid-template-columns:1fr 1fr;gap:9px}.sim .btn{padding:12px 8px;font-size:12px}
+.sheet{position:fixed;inset:0;background:#0f1f3a80;display:none;align-items:flex-end;justify-content:center;z-index:30}.sheet.show{display:flex}
+.sheetbox{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}.sheetbox h2{font-size:19px;margin:0 0 6px}
+:focus-visible{outline:3px solid #9cc2ff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--blue:#1b6fe8;--blue2:#e6f0fd;--ink:#0c2340;--muted:#5d7189;--bg:#eef4fa;--green:#12926a;--amber:#b87400;--red:#d6404b;--line:#dce6f1;--shadow:none}
+body{font-family:"Plus Jakarta Sans",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+header{background:var(--bg);backdrop-filter:none;border:0;padding:16px 20px 4px}
+.logo{background:var(--ink);border-radius:11px;box-shadow:none}.logo .i{width:20px;height:20px}
+.eyebrow{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}
+h1{font-size:26px;letter-spacing:-.6px;line-height:1.2}
+.card,.metric{border-radius:18px;box-shadow:none}.ico{border-radius:10px}.ico .i{width:17px;height:17px}
+.btn,.btn.selected{border-radius:14px;box-shadow:none}.tag{border-radius:8px}
+nav{border-radius:0;background:#fff;backdrop-filter:none}
+nav button{font-size:10px;position:relative;border-radius:0;padding:9px 1px 7px;color:#7a8ca1}nav button.active{background:none;color:var(--ink)}nav button.active:before{content:"";position:absolute;top:-9px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--blue)}
+.dial{background:var(--ink);color:#fff;border-radius:28px;padding:22px 20px 20px;margin-top:17px;text-align:center}
+.gwrap{position:relative;max-width:280px;margin:0 auto}.gwrap svg{width:100%;display:block;overflow:visible}
+#gFill{transition:stroke-dashoffset .6s,stroke .3s}.gnum{position:absolute;left:0;right:0;top:46%}.gnum b{font-size:34px;display:block;line-height:1}.gnum span{font-size:11px;color:#9fb8d6}
+.dial small{color:#9fb8d6;font-weight:600}.dial h2{font-size:22px;margin:4px 0 6px}.dial p{font-size:12.5px;color:#c4d6ec;margin:0 auto;max-width:270px;line-height:1.5}
+.toast{z-index:40}
+#connect{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;display:none}#connect.show{display:block}
+.cwrap{max-width:520px;margin:auto;min-height:100%;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom))}
+.cstep{display:none;flex:1;flex-direction:column;gap:16px}.cstep.on{display:flex}.spacer{flex:1}
+.cbrand{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:800;font-size:17px}.cbrand .logo{width:32px;height:32px;display:grid;place-items:center;color:#fff}
+.ctop{display:flex;align-items:center;justify-content:space-between}.back{width:40px;height:40px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+.cdiagram{width:100%;max-height:150px}.pulse circle{fill:none;stroke:var(--blue);stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
+.search .pulse circle{animation:ping 1.6s ease-out infinite}.search .pulse circle:nth-child(2){animation-delay:.8s}.flow{animation:dash 1s linear infinite}
+@keyframes ping{from{transform:scale(1);opacity:.6}to{transform:scale(2.6);opacity:0}}@keyframes dash{to{stroke-dashoffset:-22}}
+.clist{background:#fff;border:1px solid var(--line);border-radius:18px;padding:4px 16px}.crow{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.crow:last-child{border:0}
+.crow .ico{margin:0}.crow div{flex:1}.crow strong{display:block;font-size:13.5px}.crow span{font-size:12px;color:var(--muted);line-height:1.45}.crow em{font-style:normal;font-size:12px;font-weight:700;color:var(--green);display:flex;align-items:center;gap:6px}.crow em .i{width:18px;height:18px;stroke-width:2.6}
+.cbtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:16px;font-size:15px}.cbtn:disabled{opacity:.7}.cbtn.ghost{background:#fff;color:var(--blue);border:1.5px solid #c9dcf7}
+.disc{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;margin:8px auto 0;color:#fff}.disc.g{background:var(--green);box-shadow:0 0 0 10px #12926a1f}.disc.r{background:var(--red);box-shadow:0 0 0 10px #d6404b1f}.disc .i{width:42px;height:42px;stroke-width:2.4}
+.ctitle{text-align:center}.ctitle h1{margin-bottom:6px}.ctitle.g h1{color:var(--green)}.ctitle.r h1{color:var(--red)}
+.demo{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted)}.seg2{display:flex;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px}.seg2 button{background:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted)}.seg2 button.on{background:var(--ink);color:#fff}
+#helpSheet{z-index:35}.steps{margin:0 0 16px;padding-left:18px;font-size:13px;line-height:1.6;color:var(--muted)}.steps li{margin-bottom:6px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.500 12 3 12 3z"/></symbol>
+<symbol id="i-roof" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.800a15 15 0 0 1 20 0M5 12.500a10 10 0 0 1 14 0M8.500 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.500" r="1"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+<symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.300 6.300a8 8 0 1 0 11.400 0"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.700 0l3-3a4 4 0 0 0-5.700-5.700l-1 1"/><path d="M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></symbol>
+<symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-3.500L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14.500 3.500L20 15"/><path d="M20 20v-5h-5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .9-1 1.700M12 17h.01"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+</defs></svg>
+<div class="app">
+<header><div class="headrow"><div class="brand"><div class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></div><span>RainGuard</span></div><span class="online" id="connectionBadge">● Mode simulasi</span></div></header>
+<main>
+<section class="page active" id="page-dashboard">
+<div class="eyebrow">Ringkasan sistem</div><h1>Halo, selamat datang di RainGuard!</h1><p class="sub">Pantau kondisi jemuran dan lindungi pakaianmu dari hujan yang datang tiba-tiba.</p>
+<div class="dial"><div class="gwrap"><svg viewBox="0 0 240 135" aria-hidden="true"><path d="M30 120A90 90 0 0 1 210 120" fill="none" stroke="#ffffff22" stroke-width="14" stroke-linecap="round"/><path id="gFill" d="M30 120A90 90 0 0 1 210 120" fill="none" stroke="#7cc4ff" stroke-width="14" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="96"/><line id="gT1" stroke="#fff" stroke-width="2"/><line id="gT2" stroke="#fff" stroke-width="2"/><text id="gL1" fill="#9fb8d6" font-size="9" text-anchor="middle">T1</text><text id="gL2" fill="#9fb8d6" font-size="9" text-anchor="middle">T2</text></svg><div class="gnum"><b id="gNum">4%</b><span>kebasahan</span></div></div><small>Status jemuran saat ini</small><h2 id="heroStatus">Atap terbuka</h2><p id="heroDesc">Kondisi sensor normal.</p></div>
+<div class="grid">
+<div class="metric"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></div><label>Kondisi sensor</label><strong id="dashSensor">Normal</strong><small id="dashValue">Nilai: 850</small></div>
+<div class="metric"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-roof"/></svg></div><label>Posisi atap</label><strong id="dashRoof">Terbuka</strong><small id="dashMode">Mode otomatis</small></div>
+<div class="metric"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><label>Koneksi perangkat</label><strong id="dashConnection">Simulasi</strong><small id="dashConnSub">ESP32 · Wi-Fi</small></div>
+<div class="metric"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></div><label>Peringatan aktif</label><strong id="dashAlerts">0</strong><small>Perlu diperhatikan</small></div>
+</div>
+<div class="note" id="offlineNote" hidden><strong>Internet terputus.</strong> Monitoring jarak jauh dan notifikasi sementara tidak tersedia. Sistem otomatis lokal di ESP32 tetap aktif dan menutup atap jika hujan mencapai T2.<br><button class="btn outline" style="margin-top:10px;padding:9px 12px;font-size:12px" onclick="openConnect()">Hubungkan ulang</button></div>
+<div class="card alert-shortcut" id="alertShortcut"><div class="cardhead"><h2>Peringatan RainGuard</h2><span class="tag green" id="alertShortcutTag">Aman</span></div><div class="row" style="align-items:center"><div style="display:flex;align-items:center;gap:11px;min-width:0"><div class="ico" style="margin:0;flex-shrink:0"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg></div><div><strong id="alertShortcutTitle" style="font-size:13px">Tidak ada peringatan aktif</strong><p class="tiny muted" id="alertShortcutDesc" style="margin:4px 0 0">Semua kondisi RainGuard dalam keadaan normal.</p></div></div><strong id="alertShortcutCount" style="font-size:23px;color:var(--green)">0</strong></div><button class="btn outline" style="width:100%;margin-top:14px" onclick="showPage('notifikasi')">Lihat Peringatan <span aria-hidden="true">→</span></button></div>
+<div class="card"><div class="cardhead"><h2>Aktivitas terbaru</h2><span class="tag">Hari ini</span></div><div id="dashActivity"><div class="listitem"><span class="bullet"></span><div><strong>Sistem RainGuard siap digunakan</strong><small>Baru saja</small></div></div></div></div>
+</section>
+
+<section class="page" id="page-sensor">
+<div class="eyebrow">Pemantauan lingkungan</div><h1>Data Sensor</h1><p class="sub">Pantau pembacaan rain drop sensor dan ambang respons sistem.</p>
+<div class="card"><div class="cardhead"><h2>Nilai pembacaan</h2><span class="tag green" id="sensorStateTag">Normal</span></div><div class="row" style="align-items:end"><div><div style="font-size:38px;font-weight:850;letter-spacing:-1px" id="sensorValue">850</div><div class="tiny muted">Nilai analog ADC (simulasi)</div></div><div style="text-align:right"><strong id="wetness">18%</strong><div class="tiny muted">Estimasi kebasahan</div></div></div><div class="progress"><span id="wetProgress"></span></div><div class="row tiny muted"><span>Kering</span><span>Basah</span></div></div>
+<div class="card"><div class="cardhead"><h2>Grafik pembacaan</h2><span class="tiny muted">10 sampel terakhir</span></div><div class="chart"><svg viewBox="0 0 320 120" preserveAspectRatio="none"><polyline id="chartLine" points="0,92 35,85 70,89 105,70 140,76 175,58 210,66 245,42 280,49 320,35" fill="none" stroke="#3478f6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="legend"><span><i class="dot"></i>Nilai sensor</span><span>Estimasi kebasahan (%)</span></div></div>
+<div class="card"><div class="cardhead"><h2>Ambang batas sistem</h2><span class="tag">Kalibrasi</span></div><div class="setting"><div class="row"><div><strong>T1 · Peringatan awal</strong><p>Memicu notifikasi saat tetesan awal terdeteksi.</p></div><strong id="t1Lbl">ADC ≤ 3300</strong></div></div><div class="setting"><div class="row"><div><strong>T2 · Penutupan otomatis</strong><p>Memicu penutupan atap setelah validasi kondisi basah.</p></div><strong id="t2Lbl">ADC ≤ 2500</strong></div></div><p class="tiny muted">Angka contoh. Nilai aktual ditentukan lewat kalibrasi; makin basah, nilai ADC makin kecil.</p></div>
+<div class="card" id="simCard"><div class="cardhead"><h2>Simulasi kondisi</h2><span class="tag amber">Demo</span></div><div class="sim"><button class="btn secondary" onclick="simulate('normal')">Normal (reset)</button><button class="btn secondary" onclick="simulate('t1')">Peringatan T1</button><button class="btn secondary" onclick="simulate('t2')">Hujan T2</button><button class="btn secondary" onclick="simulate('offline')">Internet terputus</button></div></div>
+<div class="note">Nilai sensor pada halaman ini masih berupa data simulasi. Arah dan rentang nilai analog harus dikalibrasi dengan modul yang digunakan.</div>
+</section>
+
+<section class="page" id="page-atap">
+<div class="eyebrow">Pengendalian aktuator</div><h1>Kontrol Atap</h1><p class="sub">Pantau posisi atap dan pilih cara pengendalian jemuran.</p>
+<div class="card"><div class="cardhead"><h2>Visualisasi atap</h2><span class="tag green" id="roofTag">Terbuka</span></div><div class="roofscene" id="roofScene"><div class="weather-caption" id="weatherCaption">Cerah</div><div class="sun" id="weatherIcon">☀️</div><div class="rain-streaks"></div><div class="laundry-bay"><div class="clothesline"><span>👕</span><span>🩳</span><span>👚</span><span>👖</span></div><div class="canopy open" id="roofVisual"></div></div><div class="floor"></div></div><div class="row" style="margin-top:15px"><span class="muted tiny">Posisi mekanisme</span><strong id="roofPosition">Terlipat ke belakang</strong></div></div>
+<div class="card"><div class="cardhead"><h2>Mode pengendalian</h2><span class="tag" id="modeLabel">Otomatis</span></div><div class="row"><div><strong style="font-size:13px">Mode otomatis</strong><p class="tiny muted" style="margin:4px 0 0">ESP32 menutup atap otomatis saat T2 tercapai, tanpa menunggu server.</p></div><span class="tag green">Aktif</span></div><div class="divider"></div><div class="btnrow"><button id="openRoofBtn" class="btn secondary" aria-pressed="true" onclick="controlRoof('OPEN')">↑ Buka atap</button><button id="closeRoofBtn" class="btn secondary" aria-pressed="false" onclick="controlRoof('CLOSE')">↓ Tutup atap</button></div><p class="tiny muted" style="margin:11px 0 0" id="manualHint">Perintah dikirim lewat server dan dijalankan ESP32 saat mengambilnya (sekitar 3 detik). Atap tidak dibuka selama sensor masih basah.</p></div>
+<div class="note">Saat server aktif, tombol mengirim perintah ke ESP32 lewat backend. Tanpa server, halaman ini berjalan sebagai simulasi.</div>
+</section>
+
+<section class="page" id="page-notifikasi">
+<div class="eyebrow">Pusat informasi</div><h1>Notifikasi</h1><p class="sub">Riwayat peringatan dan aktivitas perangkat RainGuard.</p>
+<div class="card"><div class="cardhead"><h2>Riwayat aktivitas</h2><button class="btn outline" style="padding:7px 10px;font-size:10px" onclick="clearHistory()">Hapus riwayat</button></div><div id="history"><div class="listitem"><span class="bullet"></span><div><strong>Sistem RainGuard siap digunakan</strong><small>Hari ini · Mode simulasi</small></div></div></div></div>
+<div class="card"><div class="cardhead"><h2>Notifikasi browser</h2><span class="tag amber" id="notifPermission">Belum diizinkan</span></div><p class="sub" style="margin-bottom:13px">Izinkan browser menampilkan pemberitahuan saat halaman sedang terbuka. Notifikasi background memerlukan konfigurasi Web Push/FCM dan HTTPS.</p><button class="btn" onclick="requestNotif()">Aktifkan izin notifikasi</button></div>
+</section>
+
+<section class="page" id="page-pengaturan">
+<div class="eyebrow">Preferensi perangkat</div><h1>Pengaturan</h1><p class="sub">Atur preferensi dan periksa informasi RainGuard.</p>
+<div class="card"><div class="cardhead"><h2>Ambang batas sensor</h2><span class="tag">Rancangan</span></div><div class="setting"><div class="row"><div><strong>Ambang T1</strong><p>Peringatan awal</p></div><input type="number" value="3300" min="0" max="4095" aria-label="Ambang T1"></div></div><div class="setting"><div class="row"><div><strong>Ambang T2</strong><p>Penutupan otomatis</p></div><input type="number" value="2500" min="0" max="4095" aria-label="Ambang T2"></div></div><p class="tiny muted">Nilai ini hanya contoh rancangan dan belum mengubah konfigurasi ESP32.</p></div>
+<div class="card"><div class="cardhead"><h2>Koneksi perangkat</h2><span class="tag amber">Simulasi</span></div><div class="setting"><div class="row"><strong>Perangkat</strong><span class="tiny muted">RainGuard-01</span></div></div><div class="setting"><div class="row"><strong>Komunikasi</strong><span class="tiny muted">Wi-Fi · HTTP API</span></div></div><div class="setting"><div class="row"><strong>Backend</strong><span class="tiny muted">Belum dihubungkan</span></div></div><button class="btn outline" style="width:100%;margin-top:14px" onclick="openConnect()">Hubungkan ulang perangkat</button></div>
+<div class="card"><div class="cardhead"><h2>Tentang aplikasi</h2><span class="tag">Prototype</span></div><p class="sub">RainGuard adalah prototipe sistem jemuran pintar berbasis ESP32 dan sensor hujan untuk memberikan peringatan serta mengendalikan atap secara otomatis.</p></div>
+</section>
+</main>
+<nav aria-label="Navigasi utama">
+<button class="active" data-page="dashboard" onclick="showPage('dashboard',this)"><svg class="i" aria-hidden="true"><use href="#i-grid"/></svg>Dashboard</button>
+<button data-page="sensor" onclick="showPage('sensor',this)"><svg class="i" aria-hidden="true"><use href="#i-pulse"/></svg>Sensor</button>
+<button data-page="atap" onclick="showPage('atap',this)"><svg class="i" aria-hidden="true"><use href="#i-roof"/></svg>Atap</button>
+<button data-page="notifikasi" onclick="showPage('notifikasi',this)"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg>Notifikasi</button>
+<button data-page="pengaturan" onclick="showPage('pengaturan',this)"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>Pengaturan</button>
+</nav>
+<div class="sheet" id="alertSheet" role="alertdialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheetbox"><span class="tag amber" id="sheetTag" style="display:inline-block;margin-bottom:10px">Peringatan</span><h2 id="sheetTitle"></h2><p class="sub" id="sheetDesc" style="margin-bottom:16px"></p><div class="btnrow" id="sheetBtns"><button class="btn" onclick="sheetClose(true)">Tutup atap sekarang</button><button class="btn outline" onclick="sheetClose(false)">Tetap pantau</button></div><button class="btn" id="sheetOk" style="width:100%;display:none" onclick="sheetClose(false)">Mengerti</button></div></div>
+<div id="connect" role="dialog" aria-modal="true" aria-label="Hubungkan perangkat"><div class="cwrap">
+<section class="cstep on" data-s="intro" id="csIntro"><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><div class="ctitle" style="text-align:left"><h1>Hubungkan perangkatmu</h1><p class="sub">Sambungkan perangkat RainGuard untuk memantau dan mengontrol jemuran secara real-time.</p></div><svg class="cdiagram" viewBox="0 0 320 130" aria-hidden="true"><g class="pulse"><circle cx="160" cy="65" r="30"/><circle cx="160" cy="65" r="30"/></g><path class="flow" d="M62 65H122M198 65H258" stroke="#8fb2e0" stroke-width="2" stroke-dasharray="5 6" fill="none"/><rect x="30" y="40" width="32" height="50" rx="8" fill="#fff" stroke="#0c2340" stroke-width="2.5"/><circle cx="46" cy="82" r="2" fill="#0c2340"/><rect x="122" y="40" width="76" height="50" rx="12" fill="#0c2340"/><circle cx="140" cy="65" r="5" fill="#35d49a"/><text x="152" y="69" fill="#fff" font-size="11" font-weight="700">ESP32</text><rect x="258" y="58" width="40" height="26" rx="6" fill="#fff" stroke="#0c2340" stroke-width="2.5"/><path d="M270 58V44M286 58V44" stroke="#0c2340" stroke-width="2.5" stroke-linecap="round"/></svg><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Terhubung ke Wi-Fi</strong><span>Pastikan ponselmu terhubung ke jaringan yang sama.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Perangkat menyala</strong><span>Nyalakan perangkat RainGuard (ESP32).</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg></div><div><strong>Siap dihubungkan</strong><span>Tekan tombol di bawah untuk memulai pencarian perangkat.</span></div></div></div><div class="spacer"></div><button class="btn cbtn" id="connectBtn" onclick="startConnect()"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span id="connectTxt">Hubungkan perangkat</span></button><div class="demo" id="demoRow"><span>Demo, hasil simulasi:</span><div class="seg2"><button id="demoOk" class="on" onclick="setDemo(true)">Berhasil</button><button id="demoFail" onclick="setDemo(false)">Gagal</button></div></div></section>
+<section class="cstep" data-s="ok"><div class="ctop"><button class="back" onclick="cstep('intro')" aria-label="Kembali"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><span style="width:40px"></span></div><div class="disc g"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></div><div class="ctitle g"><h1>Perangkat terhubung!</h1><p class="sub">RainGuard berhasil dihubungkan dan siap digunakan.</p></div><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Koneksi Wi-Fi</strong></div><em>Terhubung<svg class="i" aria-hidden="true"><use href="#i-check"/></svg></em></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Status perangkat</strong></div><em>Online<svg class="i" aria-hidden="true"><use href="#i-check"/></svg></em></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg></div><div><strong>Sinkronisasi data</strong></div><em>Berhasil<svg class="i" aria-hidden="true"><use href="#i-check"/></svg></em></div></div><div class="spacer"></div><button class="btn cbtn" onclick="openDash()">Buka dashboard</button></section>
+<section class="cstep" data-s="fail"><div class="ctop"><button class="back" onclick="cstep('intro')" aria-label="Kembali"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><span style="width:40px"></span></div><div class="disc r"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></div><div class="ctitle r"><h1>Tidak dapat terhubung</h1><p class="sub">Perangkat tidak ditemukan atau koneksi bermasalah.</p></div><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Periksa koneksi Wi-Fi</strong><span>Pastikan ponsel terhubung ke jaringan yang sama dengan perangkat.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Cek perangkat RainGuard</strong><span>Pastikan perangkat menyala dan indikator aktif.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg></div><div><strong>Coba hubungkan kembali</strong><span>Jika masih gagal, tekan tombol di bawah.</span></div></div></div><div class="spacer"></div><button class="btn cbtn" onclick="startConnect()"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg>Coba hubungkan kembali</button><button class="btn cbtn ghost" onclick="$('helpSheet').classList.add('show')"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Bantuan penyambungan</button></section></div></div>
+<div class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="hT"><div class="sheetbox"><h2 id="hT">Bantuan penyambungan</h2><ol class="steps"><li>Pastikan ESP32 menyala dan lampu indikatornya aktif.</li><li>Hubungkan ponsel dan ESP32 ke jaringan yang sama. ESP32 hanya mendukung Wi-Fi 2,4 GHz.</li><li>Pakai hotspot HP kalau Wi-Fi kampus memblokir antarperangkat.</li><li>Pastikan server RainGuard berjalan dan alamat server di firmware sudah benar.</li></ol><button class="btn" style="width:100%" onclick="$('helpSheet').classList.remove('show')">Mengerti</button></div></div>
+<div class="toast" id="toast"></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const LV={normal:{adc:4020,label:'Normal',cls:'green',wx:'sunny'},t1:{adc:3310,label:'Peringatan',cls:'amber',wx:'drizzle'},t2:{adc:2480,label:'Basah',cls:'red',wx:'rain'}};
+let sensor='normal',online=true,roofClosed=false,autoMode=true,live=false,adcNow=null,lastAtap=null,prevSensor=null,failN=0;
+let hist=[{text:'Sistem RainGuard siap digunakan',meta:'Hari ini · Mode simulasi',type:'blue'}];
+let readings=[4020,4015,4022,4018,4020,4016,4021,4019,4020,4018];
+const wet=adc=>Math.max(0,Math.min(100,Math.round((4095-adc)/(4095-2000)*100)));
+function showPage(name,button){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('page-'+name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));(button||document.querySelector(`nav [data-page="${name}"]`)).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
+function addHistory(text,type='blue'){const t=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');hist.unshift({text,meta:t+' · WIB',type});hist.length=Math.min(hist.length,30);render()}
+function setWeather(k){const sc=$('roofScene');sc.classList.toggle('rainy',k!=='sunny');$('weatherIcon').textContent={sunny:'☀️',drizzle:'🌦️',rain:'🌧️'}[k];$('weatherCaption').textContent={sunny:'Cerah',drizzle:'Gerimis · T1',rain:'Hujan · T2'}[k]}
+function render(){
+ const s=LV[sensor],adc=(live&&adcNow!==null)?adcNow:s.adc,w=wet(adc);
+ $('sensorStateTag').textContent=s.label;$('sensorStateTag').className='tag '+s.cls;
+ $('dashSensor').textContent=s.label;$('dashValue').textContent='ADC '+adc;
+ $('sensorValue').textContent=adc;$('wetness').textContent=w+'%';$('wetProgress').style.width=w+'%';
+ setWeather(s.wx);gauge(w);
+ const mv=live&&(lastAtap==='menutup'||lastAtap==='membuka'),st=mv?(lastAtap==='menutup'?'Sedang menutup':'Sedang membuka'):(roofClosed?'Tertutup':'Terbuka');
+ $('roofVisual').classList.toggle('closed',roofClosed);$('roofVisual').classList.toggle('open',!roofClosed);
+ $('roofTag').textContent=st;$('roofTag').className='tag '+(roofClosed?'':'green');
+ $('roofPosition').textContent=roofClosed?'Memanjang ke depan':'Terlipat ke belakang';
+ $('dashRoof').textContent=st;$('heroStatus').textContent='Atap '+st.toLowerCase();
+ $('heroDesc').textContent=roofClosed?'Atap sedang melindungi jemuran.':sensor==='t1'?'Tetesan awal terdeteksi. Periksa jemuran atau tutup atap.':'Kondisi sensor normal. Jemuran aman dari hujan yang terdeteksi.';
+ [['openRoofBtn',!roofClosed],['closeRoofBtn',roofClosed]].forEach(([id,on])=>{const b=$(id);b.classList.toggle('selected',on);b.classList.toggle('secondary',!on);b.setAttribute('aria-pressed',String(on))});
+ $('connectionBadge').textContent=online?(live?'● Online':'● Mode simulasi'):'● Offline';$('connectionBadge').className='online'+(online?'':' off');
+ $('dashConnection').textContent=online?'Terhubung':'Terputus';$('dashConnSub').textContent=online?'ESP32 · Wi-Fi':'ESP32 tetap aktif lokal';
+ $('offlineNote').hidden=online;
+ const A=!online?['Offline','amber','Internet terputus','Pemantauan jarak jauh tidak tersedia. ESP32 tetap bekerja lokal.']:sensor==='t1'?['Perlu perhatian','amber','Hujan terdeteksi','Tetesan awal terdeteksi. Periksa jemuran atau tutup atap.']:sensor==='t2'?['Otomatis aktif','red','Perlindungan otomatis aktif','Ambang T2 tercapai dan atap ditutup otomatis.']:['Aman','green','Tidak ada peringatan aktif','Semua kondisi RainGuard dalam keadaan normal.'];
+ const n=A[1]==='green'?0:1;
+ $('dashAlerts').textContent=n;$('alertShortcutCount').textContent=n;$('alertShortcutCount').style.color='var(--'+A[1]+')';
+ $('alertShortcutTag').textContent=A[0];$('alertShortcutTag').className='tag '+A[1];$('alertShortcutTitle').textContent=A[2];$('alertShortcutDesc').textContent=A[3];
+ const html=hist.length?hist.map(x=>`<div class="listitem"><span class="bullet ${x.type==='red'?'red':x.type==='amber'?'amber':''}"></span><div><strong>${x.text}</strong><small>${x.meta}</small></div></div>`).join(''):'<p class="sub">Belum ada aktivitas.</p>';
+ $('history').innerHTML=html;$('dashActivity').innerHTML=html.split('</div></div>').slice(0,4).join('</div></div>')+(hist.length?'</div></div>':'');
+ const pts=readings.map((a,i)=>(i*320/(readings.length-1)).toFixed(0)+','+(115-wet(a)*1.05).toFixed(0)).join(' ');$('chartLine').setAttribute('points',pts);
+}
+function notifyUser(k){
+ if(!online){toast('Notifikasi tidak terkirim: internet terputus.');return}
+ const t2=k==='t2',title=t2?'Perlindungan otomatis diaktifkan!':'Hujan terdeteksi!',desc=t2?'Ambang batas hujan telah tercapai. Atap jemuran sedang ditutup secara otomatis.':'Tetesan air awal terdeteksi pada sensor hujan. Silakan periksa kondisi jemuran.';
+ $('sheetTag').textContent=t2?'Otomatis':'Peringatan';$('sheetTag').className='tag '+(t2?'red':'amber');$('sheetTitle').textContent=title;$('sheetDesc').textContent=desc;
+ $('sheetBtns').style.display=t2?'none':'flex';$('sheetOk').style.display=t2?'block':'none';
+ $('alertSheet').classList.add('show');(t2?$('sheetOk'):$('sheetBtns').firstElementChild).focus();
+ if(navigator.vibrate)navigator.vibrate([250,120,250]);
+ if('Notification'in window&&Notification.permission==='granted')new Notification('RainGuard',{body:desc});
+}
+function sheetClose(closeRoof){$('alertSheet').classList.remove('show');if(closeRoof)controlRoof('CLOSE');else toast('Tetap memantau sensor.')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('alertSheet').classList.contains('show'))sheetClose(false)});
+function simulate(kind){
+ if(kind==='normal'){sensor='normal';online=true;roofClosed=false;addHistory('Sensor kering, sistem kembali normal');toast('Kondisi normal.')}
+ else if(kind==='t1'){sensor='t1';addHistory('Tetesan awal terdeteksi · peringatan T1','amber');notifyUser('t1')}
+ else if(kind==='t2'){sensor='t2';roofClosed=true;addHistory('Ambang T2 tercapai · penutupan otomatis'+(online?'':' (lokal)'),'red');notifyUser('t2')}
+ else{online=false;addHistory('Internet terputus · ESP32 tetap berjalan lokal','amber');toast('Internet terputus: monitoring jarak jauh dan notifikasi tidak tersedia.')}
+ readings.push(LV[sensor].adc);readings.shift();render();
+}
+function controlRoof(cmd){
+ if(!online){toast('Internet terputus: kontrol jarak jauh tidak tersedia.');return}
+ if(live){fetch('/api/command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:cmd==='CLOSE'?'close':'open'})}).then(r=>r.ok?toast('Perintah dikirim ke ESP32.'):r.json().then(e=>toast(e.error)));return}
+ roofClosed=cmd==='CLOSE';addHistory(roofClosed?'Perintah manual: atap ditutup':'Perintah manual: atap dibuka');toast('Simulasi perintah '+(roofClosed?'tutup':'buka')+' atap.');
+}
+function clearHistory(){if(live){toast('Riwayat disimpan di server dan tidak bisa dihapus dari sini.');return}hist=[];render();toast('Riwayat simulasi dihapus.')}
+function renderPerm(){if(!('Notification'in window))return;const p=Notification.permission;$('notifPermission').textContent=p==='granted'?'Diizinkan':p==='denied'?'Ditolak':'Belum diizinkan';$('notifPermission').className='tag '+(p==='granted'?'green':'amber')}
+async function requestNotif(){if(!('Notification'in window)){toast('Browser ini tidak mendukung notifikasi.');return}const p=await Notification.requestPermission();renderPerm();if(p==='granted'){new Notification('RainGuard',{body:'Izin notifikasi berhasil diaktifkan.'});toast('Izin notifikasi aktif.')}else toast('Izin notifikasi belum diberikan.')}
+
+function gauge(w){const g=$('gFill');g.style.strokeDashoffset=100-w;g.setAttribute('stroke',sensor==='t2'?'#ff7a82':sensor==='t1'?'#f5b942':'#7cc4ff');$('gNum').textContent=w+'%'}
+function gtick(id,lid,p){const a=Math.PI*(1-p/100),c=Math.cos(a),s=Math.sin(a),l=$(id),t=$(lid);l.setAttribute('x1',120+76*c);l.setAttribute('y1',120-76*s);l.setAttribute('x2',120+104*c);l.setAttribute('y2',120-104*s);t.setAttribute('x',120+116*c);t.setAttribute('y',123-116*s)}
+gtick('gT1','gL1',wet(3300));gtick('gT2','gL2',wet(2500));
+let demoOk=true,cTimer;
+function cstep(n){document.querySelectorAll('.cstep').forEach(e=>e.classList.toggle('on',e.dataset.s===n));$('csIntro').classList.remove('search');$('connectBtn').disabled=false;$('connectTxt').textContent='Hubungkan perangkat';$('connect').classList.add('show');$('connect').scrollTop=0}
+function openConnect(){cstep('intro')}
+function setDemo(v){demoOk=v;$('demoOk').classList.toggle('on',v);$('demoFail').classList.toggle('on',!v)}
+function startConnect(){cstep('intro');$('csIntro').classList.add('search');$('connectBtn').disabled=true;$('connectTxt').textContent='Mencari perangkat...';clearTimeout(cTimer);let n=0;
+ const done=ok=>{online=ok;cstep(ok?'ok':'fail');render()};
+ const tryIt=()=>fetch('/api/state').then(r=>r.json()).then(s=>{applyServer(s);if(s.online)cstep('ok');else if(++n>=6)cstep('fail');else cTimer=setTimeout(tryIt,1000)}).catch(()=>{cTimer=setTimeout(()=>done(live?false:demoOk),1500)});
+ tryIt()}
+function openDash(){$('connect').classList.remove('show');showPage('dashboard');render()}
+const hhmm=iso=>new Date(iso).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}).replace('.',':');
+function applyServer(s){
+ live=true;$('simCard').style.display='none';$('demoRow').style.display='none';
+ online=s.online;const d=s.last;
+ if(d){const ns=d.status==='hujan'?'t2':d.status==='peringatan'?'t1':'normal';
+  if(prevSensor!==null&&ns!==prevSensor&&s.online){if(ns==='t2')notifyUser('t2');else if(ns==='t1'&&prevSensor==='normal')notifyUser('t1')}
+  prevSensor=ns;sensor=ns;adcNow=d.nilai;lastAtap=d.atap;roofClosed=d.atap==='tertutup'||d.atap==='menutup';
+  $('t1Lbl').textContent='ADC ≤ '+d.t1;$('t2Lbl').textContent='ADC ≤ '+d.t2;gtick('gT1','gL1',wet(d.t1));gtick('gT2','gL2',wet(d.t2));
+  const r=s.readings.slice(-10).map(x=>x.nilai);if(r.length>1)readings=r}
+ hist=s.history.map(h=>({text:h.text,meta:hhmm(h.t)+' · WIB',type:h.tone==='red'?'red':h.tone==='amber'?'amber':'blue'}));
+ render()}
+function poll(){fetch('/api/state').then(r=>r.json()).then(s=>{failN=0;applyServer(s)}).catch(()=>{if(live&&++failN===2){online=false;render();toast('Server tidak terjangkau.')}})}
+render();renderPerm();
+fetch('/api/state').then(r=>r.json()).then(s=>{applyServer(s);if(s.online)openDash();else cstep('intro')}).catch(()=>cstep('intro'));
+setInterval(poll,2000);
+</script>
+</body>
+</html>

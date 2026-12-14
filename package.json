@@ -1,0 +1,8 @@
+{
+  "name": "rainguard",
+  "version": "1.0.0",
+  "description": "Backend dan dashboard RainGuard (jemuran pintar ESP32)",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "sim": "node simulator.js" },
+  "dependencies": { "express": "^4.19.2" }
+}
