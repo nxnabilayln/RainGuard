@@ -8,8 +8,8 @@
 // ====== ISI BAGIAN INI ======
 const char* DEVICE_ID = "rainguard-01";
 const char* LOKASI    = "teras";
-int T1 = 3300;  // peringatan awal  (isi dari hasil kalibrasi; makin basah nilai makin KECIL)
-int T2 = 2500;  // tutup otomatis   (isi dari hasil kalibrasi)
+int BATAS_PERINGATAN = 3300;  // peringatan awal  (isi dari hasil kalibrasi; makin basah nilai makin KECIL)
+int BATAS_HUJAN = 2500; // tutup otomatis   (isi dari hasil kalibrasi)
 // ============================
 
 const int PIN_SENSOR = 34;      // wajib pin ADC1 (32-39), ADC2 mati saat Wi-Fi aktif
