@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "RainGuard",
+  "short_name": "RainGuard",
+  "description": "Monitoring dan kontrol jemuran pintar RainGuard",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef4fa",
+  "theme_color": "#0c2340"
+}
