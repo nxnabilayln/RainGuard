@@ -8,9 +8,7 @@
 #include <cstring>
 #include "secrets.h"
 
-// ==========================================
 // KONFIGURASI RAINGUARD
-// ==========================================
 
 const char* DEVICE_ID = "rainguard-01";
 const char* LOKASI = "teras";
@@ -18,9 +16,7 @@ const char* LOKASI = "teras";
 const int BATAS_KERING = 3000;
 const int BATAS_HUJAN = 1800;
 
-// ==========================================
 // KONFIGURASI PIN
-// ==========================================
 
 const int PIN_SENSOR = 34;
 const int PIN_SERVO = 18;
@@ -34,9 +30,7 @@ const int INTERVAL_SERVO = 20;
 const int N_VALIDASI = 3;
 const int INTERVAL_SENSOR = 50;
 
-// ==========================================
 // VARIABEL SISTEM
-// ==========================================
 
 Servo servo;
 
@@ -61,9 +55,7 @@ unsigned long msServo = 0;
 
 uint32_t urut = 0;
 
-// ==========================================
 // STATUS SENSOR
-// ==========================================
 
 const char* statusSensor() {
 
@@ -78,9 +70,7 @@ const char* statusSensor() {
   return "peringatan";
 }
 
-// ==========================================
 // STATUS ATAP
-// ==========================================
 
 const char* statusAtap() {
 
@@ -96,9 +86,7 @@ const char* statusAtap() {
          : "membuka";
 }
 
-// ==========================================
 // WAKTU
-// ==========================================
 
 String waktuIso() {
 
@@ -120,9 +108,7 @@ String waktuIso() {
   return String(b);
 }
 
-// ==========================================
 // KIRIM DATA SENSOR KE SERVER HTTPS
-// ==========================================
 
 void kirimData() {
 
@@ -206,9 +192,7 @@ void kirimData() {
   h.end();
 }
 
-// ==========================================
 // AMBIL PERINTAH DASHBOARD MELALUI HTTPS
-// ==========================================
 
 void ambilPerintah() {
 
@@ -266,9 +250,7 @@ void ambilPerintah() {
   h.end();
 }
 
-// ==========================================
 // TASK JARINGAN
-// ==========================================
 
 void netTask(void*) {
 
@@ -290,9 +272,7 @@ void netTask(void*) {
   }
 }
 
-// ==========================================
 // PEMBACAAN SENSOR DAN OTOMATISASI
-// ==========================================
 
 void prosesSensor() {
 
@@ -333,9 +313,7 @@ void prosesSensor() {
     keringBeruntun = 0;
   }
 
-  // ========================================
   // OTOMATIS MENUTUP KETIKA HUJAN
-  // ========================================
 
   if (hujanBeruntun >= N_VALIDASI) {
 
@@ -351,9 +329,7 @@ void prosesSensor() {
     }
   }
 
-  // ========================================
   // OTOMATIS MEMBUKA SETELAH HUJAN
-  // ========================================
 
   else if (
     keringBeruntun >= N_VALIDASI &&
@@ -382,9 +358,7 @@ void prosesSensor() {
   );
 }
 
-// ==========================================
 // PERINTAH MANUAL DASHBOARD
-// ==========================================
 
 void prosesPerintahManual() {
 
@@ -396,9 +370,7 @@ void prosesPerintahManual() {
 
   perintah = 0;
 
-  // ========================================
   // TUTUP MANUAL
-  // ========================================
 
   if (cmd == 1) {
 
@@ -416,9 +388,7 @@ void prosesPerintahManual() {
     Serial.println("==============================");
   }
 
-  // ========================================
   // BUKA MANUAL
-  // ========================================
 
   else if (cmd == 2) {
 
@@ -449,9 +419,7 @@ void prosesPerintahManual() {
   }
 }
 
-// ==========================================
 // GERAKAN SERVO
-// ==========================================
 
 void gerakkanServo() {
 
@@ -490,9 +458,7 @@ void gerakkanServo() {
   }
 }
 
-// ==========================================
 // SETUP
-// ==========================================
 
 void setup() {
 
@@ -547,9 +513,7 @@ void setup() {
   Serial.println("================================");
 }
 
-// ==========================================
 // LOOP UTAMA
-// ==========================================
 
 void loop() {
 

@@ -11,9 +11,7 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
-// ==========================================
 // KONFIGURASI WEB PUSH
-// ==========================================
 
 const vapidPublicKey = process.env.VAPID_PUBLIC_KEY;
 const vapidPrivateKey = process.env.VAPID_PRIVATE_KEY;
@@ -35,9 +33,7 @@ if (webPushReady) {
   console.warn('VAPID Keys belum lengkap.');
 }
 
-// ==========================================
 // DATA RAINGUARD
-// ==========================================
 
 const DEVICE_ID = 'rainguard-01';
 
@@ -67,9 +63,7 @@ let subscriptions = new Map();
 
 let telegramLastSent = 0;
 
-// ==========================================
 // RIWAYAT AKTIVITAS
-// ==========================================
 
 function tambahHistory(text, tone = 'blue') {
   history.unshift({
@@ -83,9 +77,7 @@ function tambahHistory(text, tone = 'blue') {
   console.log(text);
 }
 
-// ==========================================
 // TELEGRAM
-// ==========================================
 
 async function kirimTelegram(pesan) {
   const token = process.env.TELEGRAM_TOKEN;
@@ -126,9 +118,7 @@ async function kirimTelegram(pesan) {
   }
 }
 
-// ==========================================
 // WEB PUSH
-// ==========================================
 
 async function kirimWebPush(pesan, severity = 'amber') {
   if (!webPushReady || subscriptions.size === 0) {
@@ -165,9 +155,7 @@ async function kirimWebPush(pesan, severity = 'amber') {
   console.log(`Web Push terkirim: ${berhasil}/${daftar.length}`);
 }
 
-// ==========================================
 // NOTIFIKASI
-// ==========================================
 
 async function kirimNotifikasi(pesan, severity = 'amber') {
   await Promise.allSettled([
@@ -176,9 +164,7 @@ async function kirimNotifikasi(pesan, severity = 'amber') {
   ]);
 }
 
-// ==========================================
 // VAPID PUBLIC KEY
-// ==========================================
 
 app.get('/api/vapid-public-key', (req, res) => {
   if (!webPushReady) {
@@ -192,9 +178,7 @@ app.get('/api/vapid-public-key', (req, res) => {
   });
 });
 
-// ==========================================
 // DAFTAR SUBSCRIPTION
-// ==========================================
 
 app.post('/api/subscribe', (req, res) => {
   const subscription = req.body;
@@ -222,9 +206,7 @@ app.post('/api/subscribe', (req, res) => {
   });
 });
 
-// ==========================================
 // HAPUS SUBSCRIPTION
-// ==========================================
 
 app.post('/api/unsubscribe', (req, res) => {
   const endpoint = req.body?.endpoint;
@@ -236,9 +218,7 @@ app.post('/api/unsubscribe', (req, res) => {
   res.json({ success: true });
 });
 
-// ==========================================
 // TES WEB PUSH
-// ==========================================
 
 app.post('/api/test-webpush', async (req, res) => {
   if (!webPushReady) {
@@ -268,9 +248,7 @@ app.post('/api/test-webpush', async (req, res) => {
   });
 });
 
-// ==========================================
 // TES TELEGRAM
-// ==========================================
 
 app.post('/api/test-telegram', async (req, res) => {
   const berhasil = await kirimTelegram(
@@ -282,9 +260,7 @@ app.post('/api/test-telegram', async (req, res) => {
   });
 });
 
-// ==========================================
 // MENERIMA DATA ESP32
-// ==========================================
 
 app.post('/api/data', async (req, res) => {
   const data = req.body;
@@ -364,9 +340,7 @@ app.post('/api/data', async (req, res) => {
   });
 });
 
-// ==========================================
 // KONFIGURASI AMBANG SENSOR
-// ==========================================
 
 app.get('/api/config', (req, res) => {
   if (req.query.device_id && req.query.device_id !== DEVICE_ID) {
@@ -398,9 +372,7 @@ app.post('/api/config', (req, res) => {
   }
 });
 
-// ==========================================
 // STATUS UNTUK DASHBOARD
-// ==========================================
 
 app.get('/api/state', (req, res) => {
   const online = lastReceived !== null &&
@@ -415,9 +387,7 @@ app.get('/api/state', (req, res) => {
   });
 });
 
-// ==========================================
 // DASHBOARD MENGIRIM PERINTAH
-// ==========================================
 
 app.post('/api/command', (req, res) => {
   const cmd = req.body.command;
@@ -443,9 +413,7 @@ app.post('/api/command', (req, res) => {
   });
 });
 
-// ==========================================
 // ESP32 MENGAMBIL PERINTAH
-// ==========================================
 
 app.get('/api/command', (req, res) => {
   const deviceId = req.query.device_id;
@@ -466,9 +434,7 @@ app.get('/api/command', (req, res) => {
   });
 });
 
-// ==========================================
 // HALAMAN UTAMA
-// ==========================================
 
 app.get('/', (req, res) => {
   res.sendFile(
@@ -476,9 +442,7 @@ app.get('/', (req, res) => {
   );
 });
 
-// ==========================================
 // JALANKAN SERVER
-// ==========================================
 
 app.listen(PORT, () => {
   console.log('================================');

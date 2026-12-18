@@ -1,0 +1,13 @@
+[
+  [
+    "https://wns2-pn1p.notify.windows.com/w/?token=BQYAAAB61egVT9f59pu0SoLYqYRp6HqKJ4kOKg9GpBhqWPrU8IgqeWZe1cGWf1lmBAcMNbMN1gVUHlIgkmnlEQQ5de5gnMeWHbrR3nT4vWGWJOVdY%2b%2bE7LVJRO1kF%2byrF6yLM4iHKNM9d%2fSGZP5E8sQWbwoY86GAEcSdhQsifM1tDvCi3g2HxxgnILbSUG02mh2M2ofQbdzaltgReUJo5Hj9FuhNWgGNfBdGevtxoLSZtNwfh7gTvzvLjhdn93MTnTFWW6g1si3UJXitHRSczO6hIoRjzHkpMIz%2f9k9gDyj8inOEgPrfAAomA8DkSa7CZKhCfCEg3Vy0ctSBmoFYA2LXtX9o",
+    {
+      "endpoint": "https://wns2-pn1p.notify.windows.com/w/?token=BQYAAAB61egVT9f59pu0SoLYqYRp6HqKJ4kOKg9GpBhqWPrU8IgqeWZe1cGWf1lmBAcMNbMN1gVUHlIgkmnlEQQ5de5gnMeWHbrR3nT4vWGWJOVdY%2b%2bE7LVJRO1kF%2byrF6yLM4iHKNM9d%2fSGZP5E8sQWbwoY86GAEcSdhQsifM1tDvCi3g2HxxgnILbSUG02mh2M2ofQbdzaltgReUJo5Hj9FuhNWgGNfBdGevtxoLSZtNwfh7gTvzvLjhdn93MTnTFWW6g1si3UJXitHRSczO6hIoRjzHkpMIz%2f9k9gDyj8inOEgPrfAAomA8DkSa7CZKhCfCEg3Vy0ctSBmoFYA2LXtX9o",
+      "expirationTime": null,
+      "keys": {
+        "p256dh": "BO7bSFI4bwxQDHEYVQc4c-prL5AGz2j8I1qQ9ZAcouap1JCXArZE-nXKCaOwYPJniTjTtImP9Sbu7b5Mg2_xiOY",
+        "auth": "fRjME_gU3LKKO-mClcf9Lg"
+      }
+    }
+  ]
+]
