@@ -3,11 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="/manifest.json">
-<meta name="theme-color" content="#0c2340">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="RainGuard">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 
@@ -212,7 +207,7 @@ nav button{font-size:10px;position:relative;border-radius:0;padding:9px 1px 7px;
 <div class="eyebrow">Pusat informasi</div><h1>Notifikasi</h1><p class="sub">Riwayat peringatan dan aktivitas perangkat RainGuard.</p>
 <div class="card" id="activeAlertsCard"><div class="cardhead"><h2>Peringatan aktif</h2><span class="tag green" id="activeAlertsTag">Aman</span></div><div id="activeAlerts"><p class="sub">Belum ada peringatan aktif.</p></div></div>
 <div class="card"><div class="cardhead"><h2>Riwayat aktivitas</h2><button class="btn outline" style="padding:7px 10px;font-size:10px" onclick="clearHistory()">Hapus riwayat</button></div><div id="history"><div class="listitem"><span class="bullet"></span><div><strong>Menunggu koneksi perangkat ESP32</strong><small>Belum ada data aktual</small></div></div></div></div>
-<div class="card"><div class="cardhead"><h2>Notifikasi browser</h2><span class="tag amber" id="notifPermission">Belum diizinkan</span></div><p class="sub" style="margin-bottom:13px">Aktifkan notifikasi agar RainGuard dapat mengirim peringatan saat dashboard tidak sedang dibuka. Membutuhkan izin browser, HTTPS, dan konfigurasi VAPID pada server.</p><button class="btn" id="enablePushBtn" onclick="enablePush()">Aktifkan notifikasi RainGuard</button><p class="tiny muted" id="pushStatus" style="margin-top:10px">Memeriksa status notifikasi...</p></div>
+<div class="card"><div class="cardhead"><h2>Notifikasi browser</h2><span class="tag amber" id="notifPermission">Belum diizinkan</span></div><p class="sub" style="margin-bottom:13px">Aktifkan notifikasi agar RainGuard dapat mengirim peringatan saat dashboard tidak sedang dibuka. Membutuhkan izin browser, HTTPS, dan konfigurasi VAPID pada server.</p><button class="btn" id="enablePushBtn" onclick="togglePush()">Aktifkan notifikasi RainGuard</button><p class="tiny muted" id="pushStatus" style="margin-top:10px">Memeriksa status notifikasi...</p><p class="tiny muted" style="margin-top:8px">Gunakan tombol yang sama untuk menonaktifkan atau mengaktifkan kembali notifikasi pada browser ini. Notifikasi Telegram dan sistem otomatis ESP32 tidak terpengaruh.</p></div>
 </section>
 
 <section class="page" id="page-pengaturan">
@@ -259,6 +254,7 @@ nav button{font-size:10px;position:relative;border-radius:0;padding:9px 1px 7px;
 const $ = id => document.getElementById(id);
 
 let swRegistration = null;
+let pushEnabled = false;
 let live = false;
 let online = false;
 let backendOnline = false;
@@ -620,6 +616,7 @@ function gtick(id,lid,p) {
 async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) {
     $('pushStatus').textContent = 'Browser ini tidak mendukung notifikasi background.';
+    $('enablePushBtn').disabled = true;
     return;
   }
   try {
@@ -627,8 +624,12 @@ async function registerServiceWorker() {
     await navigator.serviceWorker.ready;
     navigator.serviceWorker.addEventListener('message', event => {
       const payload = event.data || {};
-      if (payload.type === 'RAINGUARD_PUSH') {
-        showRainPopup(payload.title || 'Peringatan RainGuard', payload.body || 'Kondisi sensor berubah.', payload.severity || 'amber');
+      if (payload.type === 'RAINGUARD_PUSH' && pushEnabled) {
+        showRainPopup(
+          payload.title || 'Peringatan RainGuard',
+          payload.body || 'Kondisi sensor berubah.',
+          payload.severity || 'amber'
+        );
       }
     });
     await refreshPushStatus();
@@ -645,20 +646,56 @@ function urlBase64ToUint8Array(base64String) {
   return Uint8Array.from(raw, c => c.charCodeAt(0));
 }
 
+function updatePushButton() {
+  const button = $('enablePushBtn');
+  if (!button) return;
+  button.textContent = pushEnabled
+    ? 'Nonaktifkan notifikasi RainGuard'
+    : 'Aktifkan notifikasi RainGuard';
+  button.classList.toggle('danger', pushEnabled);
+  button.classList.toggle('secondary', !pushEnabled);
+}
+
 async function refreshPushStatus() {
   if (!('Notification' in window)) {
+    pushEnabled = false;
     $('notifPermission').textContent = 'Tidak didukung';
     $('pushStatus').textContent = 'Browser tidak mendukung Notification API.';
+    updatePushButton();
     return;
   }
-  $('notifPermission').textContent = Notification.permission === 'granted' ? 'Diizinkan' : Notification.permission === 'denied' ? 'Diblokir' : 'Belum diizinkan';
-  if (Notification.permission !== 'granted') {
-    $('pushStatus').textContent = 'Tekan tombol untuk memberikan izin notifikasi.';
+
+  $('notifPermission').textContent = Notification.permission === 'granted'
+    ? 'Diizinkan'
+    : Notification.permission === 'denied' ? 'Diblokir' : 'Belum diizinkan';
+
+  if (!swRegistration || Notification.permission !== 'granted') {
+    pushEnabled = false;
+    $('pushStatus').textContent = Notification.permission === 'denied'
+      ? 'Izin notifikasi diblokir di pengaturan browser.'
+      : 'Tekan tombol untuk memberikan izin notifikasi.';
+    updatePushButton();
     return;
   }
-  if (!swRegistration) return;
-  const sub = await swRegistration.pushManager.getSubscription();
-  $('pushStatus').textContent = sub ? 'Notifikasi background sudah aktif pada browser ini.' : 'Izin aktif, tetapi perangkat belum berlangganan Web Push.';
+
+  const subscription = await swRegistration.pushManager.getSubscription();
+  pushEnabled = Boolean(subscription);
+  if (subscription) {
+    // Sinkronkan ulang ke backend jika server baru saja restart.
+    try {
+      await fetch('/api/subscribe', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(subscription)
+      });
+    } catch (err) {
+      console.warn('Sinkronisasi subscription tertunda:', err);
+    }
+    $('pushStatus').textContent = 'Notifikasi aktif. Peringatan akan muncul meskipun dashboard tidak sedang dibuka.';
+  } else {
+    $('pushStatus').textContent = 'Notifikasi sedang nonaktif pada browser ini.';
+  }
+  updatePushButton();
 }
 
 async function enablePush() {
@@ -670,24 +707,36 @@ async function enablePush() {
       swRegistration = await navigator.serviceWorker.register('/sw.js');
       await navigator.serviceWorker.ready;
     }
+
     const permission = await Notification.requestPermission();
     if (permission !== 'granted') throw new Error('Izin notifikasi belum diberikan.');
+
     const keyResponse = await fetch('/api/vapid-public-key', {cache:'no-store'});
     if (!keyResponse.ok) throw new Error('VAPID Public Key belum tersedia di server.');
     const keyData = await keyResponse.json();
-    const subscription = await swRegistration.pushManager.subscribe({
-      userVisibleOnly:true,
-      applicationServerKey:urlBase64ToUint8Array(keyData.publicKey)
-    });
+
+    let subscription = await swRegistration.pushManager.getSubscription();
+    if (!subscription) {
+      subscription = await swRegistration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+      });
+    }
+
     const saveResponse = await fetch('/api/subscribe', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(subscription)
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(subscription)
     });
     const saved = await saveResponse.json();
-    if (!saveResponse.ok || !saved.success) throw new Error(saved.error || 'Subscription gagal disimpan.');
+    if (!saveResponse.ok || !saved.success) {
+      throw new Error(saved.error || 'Subscription gagal disimpan.');
+    }
+
+    pushEnabled = true;
     $('notifPermission').textContent = 'Diizinkan';
-    $('pushStatus').textContent = 'Web Push aktif. Notifikasi dapat diterima saat dashboard ditutup selama server dan internet aktif.';
+    $('pushStatus').textContent = 'Web Push aktif. Peringatan T1 dan T2 dapat diterima saat dashboard ditutup.';
+    updatePushButton();
     toast('Notifikasi RainGuard berhasil diaktifkan.');
   } catch (err) {
     $('pushStatus').textContent = err.message;
@@ -695,7 +744,38 @@ async function enablePush() {
   }
 }
 
-function requestNotif() { enablePush(); }
+async function disablePush() {
+  try {
+    if (!swRegistration) {
+      swRegistration = await navigator.serviceWorker.register('/sw.js');
+      await navigator.serviceWorker.ready;
+    }
+    const subscription = await swRegistration.pushManager.getSubscription();
+    if (subscription) {
+      const endpoint = subscription.endpoint;
+      // Hapus endpoint dari server sebelum browser menghapus subscription lokal.
+      await fetch('/api/unsubscribe', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({endpoint})
+      });
+      await subscription.unsubscribe();
+    }
+    pushEnabled = false;
+    $('pushStatus').textContent = 'Notifikasi browser dinonaktifkan. Telegram dan otomatisasi ESP32 tetap berjalan.';
+    updatePushButton();
+    toast('Notifikasi browser RainGuard dinonaktifkan.');
+  } catch (err) {
+    $('pushStatus').textContent = 'Gagal menonaktifkan notifikasi: ' + err.message;
+    toast(err.message);
+  }
+}
+
+async function togglePush() {
+  if (pushEnabled) await disablePush();
+  else await enablePush();
+}
+
 
 async function startConnect() {
   $('connectStatus').textContent = 'Memeriksa koneksi ke server dan ESP32...';
