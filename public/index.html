@@ -195,6 +195,7 @@ const $ = id => document.getElementById(id);
 
 let swRegistration = null;
 let live = false;
+let serverReachable = false;
 let online = false;
 let sensor = 'normal';
 let roofClosed = false;
@@ -410,9 +411,11 @@ async function poll() {
     if (!response.ok) throw new Error('Server mengembalikan HTTP ' + response.status);
     const data = await response.json();
     failN = 0;
+    serverReachable = true;
     applyServer(data);
   } catch (err) {
     failN++;
+    serverReachable = false;
     if (failN >= 2) {
       online = false;
       render();
@@ -570,7 +573,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     await poll();
 
     const browserConnected = navigator.onLine;
-    const serverConnected = live && failN === 0;
+    const serverConnected = serverReachable && failN === 0;
     const deviceConnected = online;
     const allReady = browserConnected && serverConnected && deviceConnected;
 
