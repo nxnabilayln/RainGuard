@@ -1,3 +1,8 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 
@@ -98,6 +103,55 @@ nav button{font-size:10px;position:relative;border-radius:0;padding:9px 1px 7px;
 .roof-confirm-warning>span:first-child{font-size:23px;flex:0 0 auto;line-height:1}
 .roof-confirm-body .btnrow{gap:11px}.roof-confirm-body .btnrow .btn{min-height:54px;font-size:14px;padding:13px 12px;border-radius:14px}.roof-confirm-body .btnrow .btn:first-child{font-weight:800}.roof-confirm-body .btnrow .btn.secondary{background:#edf3fc;color:#246bd1}
 @media(max-width:480px){.roof-confirm{padding:13px}.roof-confirm-card{padding:12px;border-radius:22px}.roof-confirm-head{padding:1px 2px 12px;font-size:16px}.roof-confirm-logo{width:44px;height:44px;border-radius:13px}.roof-confirm-body{padding:23px 14px 16px;border-radius:17px}.roof-confirm-icon{width:66px;height:66px;margin-bottom:16px}.roof-confirm-body h2{margin-bottom:18px}.roof-confirm-warning{padding:13px 12px;gap:7px;font-size:12px;margin-bottom:14px}.roof-confirm-body .btnrow{gap:9px}.roof-confirm-body .btnrow .btn{min-height:50px;font-size:13px}}
+
+/* Responsive layout: mobile-first, expanded workspace on laptop */
+@media (min-width: 700px) {
+  body { padding: 28px 24px 110px; }
+  .app { max-width: 1120px; min-height: calc(100vh - 56px); border-radius: 26px; }
+  header { padding: 20px 30px 12px; }
+  main { padding: 26px 30px 110px; }
+  .page.active { display: block; }
+  #page-dashboard.active { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 20px; }
+  #page-dashboard .dashboard-intro,
+  #page-dashboard .dial,
+  #page-dashboard .grid,
+  #page-dashboard #offlineNote,
+  #page-dashboard #alertShortcut { grid-column: 1 / -1; }
+  #page-dashboard .card:not(.alert-shortcut) { min-width: 0; }
+  #page-dashboard .grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  #page-sensor.active, #page-atap.active, #page-notifikasi.active, #page-pengaturan.active {
+    display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 0 20px; align-items: start;
+  }
+  #page-sensor > .eyebrow, #page-sensor > h1, #page-sensor > p.sub,
+  #page-atap > .eyebrow, #page-atap > h1, #page-atap > p.sub,
+  #page-notifikasi > .eyebrow, #page-notifikasi > h1, #page-notifikasi > p.sub,
+  #page-pengaturan > .eyebrow, #page-pengaturan > h1, #page-pengaturan > p.sub { grid-column: 1 / -1; }
+  nav { max-width: 720px; bottom: 16px; border-radius: 18px; box-shadow: 0 8px 30px #24416b18; }
+}
+@media (max-width: 699px) {
+  body { padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .app { width: 100%; min-height: 100dvh; }
+  header { padding: 13px 16px 8px; }
+  main { padding: 16px 13px 24px; }
+  h1 { font-size: clamp(22px, 6vw, 26px); overflow-wrap: anywhere; }
+  .card { padding: 15px; border-radius: 16px; }
+  .grid { gap: 9px; }
+  .metric { padding: 12px; min-width: 0; }
+  .metric strong { font-size: clamp(15px, 4vw, 18px); overflow-wrap: anywhere; }
+  .btnrow { flex-wrap: wrap; }
+  .btnrow .btn { min-width: 0; }
+  nav { padding-left: 4px; padding-right: 4px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  nav button { font-size: 9px; }
+  .roofscene { height: clamp(185px, 55vw, 220px); }
+  .sheetbox { max-height: 88dvh; overflow-y: auto; }
+}
+@media (max-width: 360px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .card { padding: 13px; }
+  nav button { font-size: 8px; }
+  nav button .navico, nav button .i { width: 18px; height: 18px; }
+}
+
 </style>
 </head>
 <body>
@@ -151,6 +205,7 @@ nav button{font-size:10px;position:relative;border-radius:0;padding:9px 1px 7px;
 
 <section class="page" id="page-notifikasi">
 <div class="eyebrow">Pusat informasi</div><h1>Notifikasi</h1><p class="sub">Riwayat peringatan dan aktivitas perangkat RainGuard.</p>
+<div class="card" id="activeAlertsCard"><div class="cardhead"><h2>Peringatan aktif</h2><span class="tag green" id="activeAlertsTag">Aman</span></div><div id="activeAlerts"><p class="sub">Belum ada peringatan aktif.</p></div></div>
 <div class="card"><div class="cardhead"><h2>Riwayat aktivitas</h2><button class="btn outline" style="padding:7px 10px;font-size:10px" onclick="clearHistory()">Hapus riwayat</button></div><div id="history"><div class="listitem"><span class="bullet"></span><div><strong>Menunggu koneksi perangkat ESP32</strong><small>Belum ada data aktual</small></div></div></div></div>
 <div class="card"><div class="cardhead"><h2>Notifikasi browser</h2><span class="tag amber" id="notifPermission">Belum diizinkan</span></div><p class="sub" style="margin-bottom:13px">Aktifkan notifikasi agar RainGuard dapat mengirim peringatan saat dashboard tidak sedang dibuka. Membutuhkan izin browser, HTTPS, dan konfigurasi VAPID pada server.</p><button class="btn" id="enablePushBtn" onclick="enablePush()">Aktifkan notifikasi RainGuard</button><p class="tiny muted" id="pushStatus" style="margin-top:10px">Memeriksa status notifikasi...</p></div>
 </section>
@@ -158,7 +213,7 @@ nav button{font-size:10px;position:relative;border-radius:0;padding:9px 1px 7px;
 <section class="page" id="page-pengaturan">
 <div class="eyebrow">Preferensi perangkat</div><h1>Pengaturan</h1><p class="sub">Atur preferensi dan periksa informasi RainGuard.</p>
 <div class="card calibration-card"><div class="cardhead"><h2>Kalibrasi sensor</h2><span class="tag">Nilai ESP32</span></div><div class="calibration-grid"><div class="calibration-item"><span class="calibration-kicker">T1 · KONDISI KERING</span><div class="calibration-name">Batas kering</div><strong class="calibration-value">≥ 3000 <span class="calibration-unit">ADC</span></strong><p class="calibration-desc">Sensor dikenali kering saat nilai ADC mencapai atau melewati batas ini.</p></div><div class="calibration-item"><span class="calibration-kicker">T2 · KONDISI HUJAN</span><div class="calibration-name">Batas hujan</div><strong class="calibration-value">≤ 1800 <span class="calibration-unit">ADC</span></strong><p class="calibration-desc">Sensor memvalidasi hujan saat nilai ADC berada pada atau di bawah batas ini.</p></div></div><div class="calibration-note"><span class="note-icon">ⓘ</span><span>Nilai acuan yang sedang digunakan ESP32. Perubahan nilai dilakukan pada firmware dan memerlukan upload ulang; dashboard hanya menampilkan acuannya.</span></div></div>
-<div class="card"><div class="cardhead"><h2>Koneksi perangkat</h2><span class="tag amber">Simulasi</span></div><div class="setting"><div class="row"><strong>Perangkat</strong><span class="tiny muted">RainGuard-01</span></div></div><div class="setting"><div class="row"><strong>Komunikasi</strong><span class="tiny muted">Wi-Fi · HTTP API</span></div></div><div class="setting"><div class="row"><strong>Backend</strong><span class="tiny muted">Belum dihubungkan</span></div></div><button class="btn outline" style="width:100%;margin-top:14px" onclick="openConnect()">Hubungkan ulang perangkat</button></div>
+<div class="card"><div class="cardhead"><h2>Koneksi perangkat</h2><span class="tag amber" id="settingsDeviceTag">Memeriksa...</span></div><div class="setting"><div class="row"><strong>Perangkat</strong><span class="tiny muted">RainGuard-01</span></div></div><div class="setting"><div class="row"><strong>Komunikasi</strong><span class="tiny muted">Wi-Fi · HTTPS API</span></div></div><div class="setting"><div class="row"><strong>Backend Render</strong><span class="tiny muted" id="backendStatus">Memeriksa server...</span></div></div><div class="setting"><div class="row"><strong>ESP32</strong><span class="tiny muted" id="settingsEspStatus">Menunggu data perangkat...</span></div></div><button class="btn outline" style="width:100%;margin-top:14px" onclick="openConnect()">Hubungkan ulang perangkat</button></div>
 <div class="card"><div class="cardhead"><h2>Tentang aplikasi</h2><span class="tag">Prototype</span></div><p class="sub">RainGuard adalah prototipe sistem jemuran pintar berbasis ESP32 dan sensor hujan untuk memberikan peringatan serta mengendalikan atap secara otomatis.</p></div>
 </section>
 </main>
@@ -188,9 +243,9 @@ nav button{font-size:10px;position:relative;border-radius:0;padding:9px 1px 7px;
 </div>
 <div class="sheet" id="alertSheet" role="alertdialog" aria-modal="true" aria-labelledby="sheetTitle"><div class="sheetbox"><span class="tag amber" id="sheetTag" style="display:inline-block;margin-bottom:10px">Peringatan</span><h2 id="sheetTitle"></h2><p class="sub" id="sheetDesc" style="margin-bottom:16px"></p><div class="btnrow" id="sheetBtns"><button class="btn" onclick="sheetClose(true)">Tutup atap sekarang</button><button class="btn outline" onclick="sheetClose(false)">Tetap pantau</button></div><button class="btn" id="sheetOk" style="width:100%;display:none" onclick="sheetClose(false)">Mengerti</button></div></div>
 <div id="connect" role="dialog" aria-modal="true" aria-label="Hubungkan perangkat"><div class="cwrap">
-<section class="cstep on" data-s="intro" id="csIntro"><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><div class="ctitle" style="text-align:left"><h1>Hubungkan perangkatmu</h1><p class="sub">Sambungkan perangkat RainGuard untuk memantau dan mengontrol jemuran secara real-time.</p></div><svg class="cdiagram" viewBox="0 0 320 130" aria-hidden="true"><g class="pulse"><circle cx="160" cy="65" r="30"/><circle cx="160" cy="65" r="30"/></g><path class="flow" d="M62 65H122M198 65H258" stroke="#8fb2e0" stroke-width="2" stroke-dasharray="5 6" fill="none"/><rect x="30" y="40" width="32" height="50" rx="8" fill="#fff" stroke="#0c2340" stroke-width="2.5"/><circle cx="46" cy="82" r="2" fill="#0c2340"/><rect x="122" y="40" width="76" height="50" rx="12" fill="#0c2340"/><circle cx="140" cy="65" r="5" fill="#35d49a"/><text x="152" y="69" fill="#fff" font-size="11" font-weight="700">ESP32</text><rect x="258" y="58" width="40" height="26" rx="6" fill="#fff" stroke="#0c2340" stroke-width="2.5"/><path d="M270 58V44M286 58V44" stroke="#0c2340" stroke-width="2.5" stroke-linecap="round"/></svg><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Terhubung ke Wi-Fi</strong><span>Pastikan ponselmu terhubung ke jaringan yang sama.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Perangkat menyala</strong><span>Nyalakan perangkat RainGuard (ESP32).</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg></div><div><strong>Siap dihubungkan</strong><span>Tekan tombol di bawah untuk memulai pencarian perangkat.</span></div></div></div><div class="spacer"></div><button class="btn cbtn" id="connectBtn" onclick="startConnect()"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span id="connectTxt">Hubungkan perangkat</span></button><p class="tiny muted" id="connectStatus">RainGuard akan memeriksa koneksi ESP32 melalui server.</p></section>
+<section class="cstep on" data-s="intro" id="csIntro"><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><div class="ctitle" style="text-align:left"><h1>Hubungkan perangkatmu</h1><p class="sub">Sambungkan perangkat RainGuard untuk memantau dan mengontrol jemuran secara real-time.</p></div><svg class="cdiagram" viewBox="0 0 320 130" aria-hidden="true"><g class="pulse"><circle cx="160" cy="65" r="30"/><circle cx="160" cy="65" r="30"/></g><path class="flow" d="M62 65H122M198 65H258" stroke="#8fb2e0" stroke-width="2" stroke-dasharray="5 6" fill="none"/><rect x="30" y="40" width="32" height="50" rx="8" fill="#fff" stroke="#0c2340" stroke-width="2.5"/><circle cx="46" cy="82" r="2" fill="#0c2340"/><rect x="122" y="40" width="76" height="50" rx="12" fill="#0c2340"/><circle cx="140" cy="65" r="5" fill="#35d49a"/><text x="152" y="69" fill="#fff" font-size="11" font-weight="700">ESP32</text><rect x="258" y="58" width="40" height="26" rx="6" fill="#fff" stroke="#0c2340" stroke-width="2.5"/><path d="M270 58V44M286 58V44" stroke="#0c2340" stroke-width="2.5" stroke-linecap="round"/></svg><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Terhubung ke Wi-Fi</strong><span>Ponsel dan ESP32 dapat memakai jaringan internet yang berbeda selama keduanya terhubung ke internet.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Perangkat menyala</strong><span>Nyalakan perangkat RainGuard (ESP32).</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg></div><div><strong>Siap dihubungkan</strong><span>Tekan tombol di bawah untuk memulai pencarian perangkat.</span></div></div></div><div class="spacer"></div><button class="btn cbtn" id="connectBtn" onclick="startConnect()"><svg class="i" aria-hidden="true"><use href="#i-link"/></svg><span id="connectTxt">Hubungkan perangkat</span></button><p class="tiny muted" id="connectStatus">RainGuard akan memeriksa koneksi ESP32 melalui server.</p></section>
 <section class="cstep" data-s="ok"><div class="ctop"><button class="back" onclick="cstep('intro')" aria-label="Kembali"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><span style="width:40px"></span></div><div class="disc g"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></div><div class="ctitle g"><h1>Perangkat terhubung!</h1><p class="sub">RainGuard berhasil dihubungkan dan siap digunakan.</p></div><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Koneksi Wi-Fi</strong></div><em>Terhubung<svg class="i" aria-hidden="true"><use href="#i-check"/></svg></em></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Status perangkat</strong></div><em>Online<svg class="i" aria-hidden="true"><use href="#i-check"/></svg></em></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg></div><div><strong>Sinkronisasi data</strong></div><em>Berhasil<svg class="i" aria-hidden="true"><use href="#i-check"/></svg></em></div></div><div class="spacer"></div><button class="btn cbtn" onclick="openDash()">Buka dashboard</button></section>
-<section class="cstep" data-s="fail"><div class="ctop"><button class="back" onclick="cstep('intro')" aria-label="Kembali"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><span style="width:40px"></span></div><div class="disc r"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></div><div class="ctitle r"><h1>Tidak dapat terhubung</h1><p class="sub">Perangkat tidak ditemukan atau koneksi bermasalah.</p></div><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Periksa koneksi Wi-Fi</strong><span>Pastikan ponsel terhubung ke jaringan yang sama dengan perangkat.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Cek perangkat RainGuard</strong><span>Pastikan perangkat menyala dan indikator aktif.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg></div><div><strong>Coba hubungkan kembali</strong><span>Jika masih gagal, tekan tombol di bawah.</span></div></div></div><div class="spacer"></div><button class="btn cbtn" onclick="startConnect()"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg>Coba hubungkan kembali</button><button class="btn cbtn ghost" onclick="$('helpSheet').classList.add('show')"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Bantuan penyambungan</button></section></div></div>
+<section class="cstep" data-s="fail"><div class="ctop"><button class="back" onclick="cstep('intro')" aria-label="Kembali"><svg class="i" aria-hidden="true"><use href="#i-back"/></svg></button><div class="cbrand"><span class="logo"><svg class="i" aria-hidden="true"><use href="#i-drop"/></svg></span>RainGuard</div><span style="width:40px"></span></div><div class="disc r"><svg class="i" aria-hidden="true"><use href="#i-x"/></svg></div><div class="ctitle r"><h1>Tidak dapat terhubung</h1><p class="sub">Perangkat tidak ditemukan atau koneksi bermasalah.</p></div><div class="clist"><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-wifi"/></svg></div><div><strong>Periksa koneksi Wi-Fi</strong><span>Pastikan ESP32 dan ponsel sama-sama memiliki akses internet.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-power"/></svg></div><div><strong>Cek perangkat RainGuard</strong><span>Pastikan perangkat menyala dan indikator aktif.</span></div></div><div class="crow"><div class="ico"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg></div><div><strong>Coba hubungkan kembali</strong><span>Jika masih gagal, tekan tombol di bawah.</span></div></div></div><div class="spacer"></div><button class="btn cbtn" onclick="startConnect()"><svg class="i" aria-hidden="true"><use href="#i-sync"/></svg>Coba hubungkan kembali</button><button class="btn cbtn ghost" onclick="$('helpSheet').classList.add('show')"><svg class="i" aria-hidden="true"><use href="#i-help"/></svg>Bantuan penyambungan</button></section></div></div>
 <div class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="hT"><div class="sheetbox"><h2 id="hT">Bantuan penyambungan</h2><ol class="steps"><li>Pastikan ESP32 menyala dan lampu indikatornya aktif.</li><li>Hubungkan ponsel dan ESP32 ke jaringan yang sama. ESP32 hanya mendukung Wi-Fi 2,4 GHz.</li><li>Pakai hotspot HP kalau Wi-Fi kampus memblokir antarperangkat.</li><li>Pastikan server RainGuard berjalan dan alamat server di firmware sudah benar.</li></ol><button class="btn" style="width:100%" onclick="$('helpSheet').classList.remove('show')">Mengerti</button></div></div>
 <div class="toast" id="toast"></div>
 </div>
@@ -201,6 +256,8 @@ const $ = id => document.getElementById(id);
 let swRegistration = null;
 let live = false;
 let online = false;
+let backendOnline = false;
+let activeAlerts = [];
 let sensor = 'normal';
 let roofClosed = false;
 let adcNow = null;
@@ -296,6 +353,11 @@ function render() {
   $('dashConnection').textContent = online ? 'Terhubung' : 'Terputus';
   $('dashConnSub').textContent = online ? 'ESP32 · Wi-Fi · Data aktual' : 'Menunggu koneksi perangkat';
   $('offlineNote').hidden = online;
+  const backendLabel = backendOnline ? 'Terhubung ke Render' : 'Server tidak terjangkau';
+  $('backendStatus').textContent = backendLabel;
+  $('settingsEspStatus').textContent = online ? 'Online · data aktual diterima' : 'Offline · belum ada data terbaru';
+  $('settingsDeviceTag').textContent = online ? 'ESP32 Online' : 'ESP32 Offline';
+  $('settingsDeviceTag').className = 'tag ' + (online ? 'green' : 'amber');
 
   const alert = !online ? ['Offline','amber','Perangkat tidak terhubung','Belum menerima data terbaru dari ESP32.'] :
     sensor === 't2' ? ['Hujan','red','Hujan terdeteksi','Atap menjalankan perlindungan otomatis.'] :
@@ -309,6 +371,13 @@ function render() {
   $('alertShortcutTag').className = 'tag ' + alert[1];
   $('alertShortcutTitle').textContent = alert[2];
   $('alertShortcutDesc').textContent = alert[3];
+
+  const activeHtml = activeAlerts.length
+    ? activeAlerts.map(a => `<div class="listitem"><span class="bullet ${a.type==='red'?'red':'amber'}"></span><div><strong>${escapeHtml(a.title)}</strong><small>${escapeHtml(a.description)}${a.meta ? ' · ' + escapeHtml(a.meta) : ''}</small></div></div>`).join('')
+    : '<p class="sub">Tidak ada peringatan aktif. Sensor dalam kondisi normal.</p>';
+  $('activeAlerts').innerHTML = activeHtml;
+  $('activeAlertsTag').textContent = activeAlerts.length ? `${activeAlerts.length} aktif` : 'Aman';
+  $('activeAlertsTag').className = 'tag ' + (activeAlerts.some(a => a.type === 'red') ? 'red' : activeAlerts.length ? 'amber' : 'green');
 
   const historyHtml = hist.length ? hist.map(x => `<div class="listitem"><span class="bullet ${x.type==='red'?'red':x.type==='amber'?'amber':''}"></span><div><strong>${escapeHtml(x.text)}</strong><small>${escapeHtml(x.meta)}</small></div></div>`).join('') : '<p class="sub">Belum ada aktivitas dari perangkat.</p>';
   $('history').innerHTML = historyHtml;
@@ -463,6 +532,7 @@ async function sendRoofCommand(command) {
 
 function applyServer(data) {
   live = true;
+  backendOnline = data.backend === true;
   online = Boolean(data.online);
   const d = data.last;
   if (d && online) {
@@ -488,6 +558,27 @@ function applyServer(data) {
   } else if (!online) {
     // Data terakhir sengaja tidak ditampilkan sebagai data live saat perangkat offline.
   }
+
+  activeAlerts = [];
+  if (!online) {
+    activeAlerts.push({
+      type:'amber',
+      title:'Perangkat ESP32 offline',
+      description:'Server Render dapat dijangkau, tetapi belum menerima data ESP32 dalam 15 detik terakhir.'
+    });
+  } else if (sensor === 't2') {
+    activeAlerts.push({
+      type:'red',
+      title:'Hujan terdeteksi',
+      description:'Sensor mendeteksi hujan. Pastikan atap sudah menutup otomatis.'
+    });
+  } else if (sensor === 't1') {
+    activeAlerts.push({
+      type:'amber',
+      title:'Tetesan air terdeteksi',
+      description:'Sensor membaca kondisi peringatan. Periksa jemuran.'
+    });
+  }
   render();
 }
 
@@ -503,6 +594,7 @@ async function poll() {
   } catch (err) {
     failN++;
     if (failN >= 2) {
+      backendOnline = false;
       online = false;
       render();
     }

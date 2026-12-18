@@ -1,5 +1,6 @@
 
 #include <WiFi.h>
+#include <WiFiClientSecure.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 #include <ESP32Servo.h>
@@ -120,7 +121,7 @@ String waktuIso() {
 }
 
 // ==========================================
-// KIRIM DATA SENSOR KE SERVER
+// KIRIM DATA SENSOR KE SERVER HTTPS
 // ==========================================
 
 void kirimData() {
@@ -161,12 +162,20 @@ void kirimData() {
   String body;
   serializeJson(d, body);
 
+  WiFiClientSecure client;
+  client.setInsecure();
+
   HTTPClient h;
 
-  h.setConnectTimeout(3000);
-  h.setTimeout(3000);
+  h.setConnectTimeout(10000);
+  h.setTimeout(10000);
 
-  h.begin(String(SERVER) + "/api/data");
+  String url = String(SERVER) + "/api/data";
+
+  if (!h.begin(client, url)) {
+    Serial.println("Gagal memulai koneksi HTTPS POST");
+    return;
+  }
 
   h.addHeader(
     "Content-Type",
@@ -198,21 +207,28 @@ void kirimData() {
 }
 
 // ==========================================
-// AMBIL PERINTAH DASHBOARD
+// AMBIL PERINTAH DASHBOARD MELALUI HTTPS
 // ==========================================
 
 void ambilPerintah() {
 
+  WiFiClientSecure client;
+  client.setInsecure();
+
   HTTPClient h;
 
-  h.setConnectTimeout(3000);
-  h.setTimeout(3000);
+  h.setConnectTimeout(10000);
+  h.setTimeout(10000);
 
-  h.begin(
+  String url =
     String(SERVER) +
     "/api/command?device_id=" +
-    DEVICE_ID
-  );
+    DEVICE_ID;
+
+  if (!h.begin(client, url)) {
+    Serial.println("Gagal memulai koneksi HTTPS GET");
+    return;
+  }
 
   int kodeHTTP = h.GET();
 
@@ -522,6 +538,7 @@ void setup() {
 
   Serial.println("================================");
   Serial.println("RAINGUARD DIMULAI");
+  Serial.println("Koneksi server: HTTPS");
   Serial.println("Servo: Gerakan bertahap");
   Serial.println("Sudut buka: 180 derajat");
   Serial.println("Sudut tutup: 90 derajat");

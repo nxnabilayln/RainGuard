@@ -1,3 +1,4 @@
+
 require('dotenv').config();
 
 const express = require('express');
@@ -48,24 +49,38 @@ let previousStatus = null;
 let history = [];
 let readings = [];
 
-// Ambang sensor yang menjadi sumber konfigurasi dashboard dan ESP32.
 const CONFIG_FILE = path.join(__dirname, 'rainguard-config.json');
+
 let sensorConfig = { t1: 3300, t2: 2500 };
+
 try {
   if (fs.existsSync(CONFIG_FILE)) {
-    const saved = JSON.parse(fs.readFileSync(CONFIG_FILE, 'utf8'));
-    if (Number.isInteger(saved.t1) && Number.isInteger(saved.t2) && saved.t1 > saved.t2 && saved.t1 <= 4095 && saved.t2 >= 0) {
-      sensorConfig = { t1: saved.t1, t2: saved.t2 };
+    const saved = JSON.parse(
+      fs.readFileSync(CONFIG_FILE, 'utf8')
+    );
+
+    if (
+      Number.isInteger(saved.t1) &&
+      Number.isInteger(saved.t2) &&
+      saved.t1 > saved.t2 &&
+      saved.t1 <= 4095 &&
+      saved.t2 >= 0
+    ) {
+      sensorConfig = {
+        t1: saved.t1,
+        t2: saved.t2
+      };
     }
   }
 } catch (error) {
-  console.warn('Konfigurasi sensor tersimpan tidak dapat dibaca:', error.message);
+  console.warn(
+    'Konfigurasi sensor tidak dapat dibaca:',
+    error.message
+  );
 }
 
 let commands = new Map();
 let subscriptions = new Map();
-
-let telegramLastSent = 0;
 
 // ==========================================
 // RIWAYAT AKTIVITAS
@@ -120,6 +135,7 @@ async function kirimTelegram(pesan) {
 
     console.log('Telegram berhasil dikirim.');
     return true;
+
   } catch (error) {
     console.error('Kesalahan Telegram:', error.message);
     return false;
@@ -146,9 +162,16 @@ async function kirimWebPush(pesan) {
   const hasil = await Promise.allSettled(
     daftar.map(async ([endpoint, subscription]) => {
       try {
-        await webpush.sendNotification(subscription, payload);
+        await webpush.sendNotification(
+          subscription,
+          payload
+        );
+
       } catch (error) {
-        if (error.statusCode === 404 || error.statusCode === 410) {
+        if (
+          error.statusCode === 404 ||
+          error.statusCode === 410
+        ) {
           subscriptions.delete(endpoint);
         }
 
@@ -161,7 +184,9 @@ async function kirimWebPush(pesan) {
     item => item.status === 'fulfilled'
   ).length;
 
-  console.log(`Web Push terkirim: ${berhasil}/${daftar.length}`);
+  console.log(
+    `Web Push terkirim: ${berhasil}/${daftar.length}`
+  );
 }
 
 // ==========================================
@@ -192,7 +217,7 @@ app.get('/api/vapid-public-key', (req, res) => {
 });
 
 // ==========================================
-// DAFTAR SUBSCRIPTION
+// SUBSCRIPTION WEB PUSH
 // ==========================================
 
 app.post('/api/subscribe', (req, res) => {
@@ -213,17 +238,15 @@ app.post('/api/subscribe', (req, res) => {
     subscription
   );
 
-  console.log('Perangkat berhasil berlangganan Web Push.');
+  console.log(
+    'Perangkat berhasil berlangganan Web Push.'
+  );
 
   res.json({
     success: true,
     message: 'Subscription berhasil disimpan.'
   });
 });
-
-// ==========================================
-// HAPUS SUBSCRIPTION
-// ==========================================
 
 app.post('/api/unsubscribe', (req, res) => {
   const endpoint = req.body?.endpoint;
@@ -232,7 +255,9 @@ app.post('/api/unsubscribe', (req, res) => {
     subscriptions.delete(endpoint);
   }
 
-  res.json({ success: true });
+  res.json({
+    success: true
+  });
 });
 
 // ==========================================
@@ -324,6 +349,7 @@ app.post('/api/data', async (req, res) => {
   const status = data.status;
 
   if (previousStatus !== status) {
+
     if (status === 'peringatan') {
       const pesan =
         'RainGuard: Tetesan awal terdeteksi pada sensor hujan. Periksa jemuran.';
@@ -364,21 +390,38 @@ app.post('/api/data', async (req, res) => {
 });
 
 // ==========================================
-// KONFIGURASI AMBANG SENSOR
+// KONFIGURASI SENSOR
 // ==========================================
 
 app.get('/api/config', (req, res) => {
-  if (req.query.device_id && req.query.device_id !== DEVICE_ID) {
-    return res.status(403).json({ error: 'Device ID tidak dikenal.' });
+  if (
+    req.query.device_id &&
+    req.query.device_id !== DEVICE_ID
+  ) {
+    return res.status(403).json({
+      error: 'Device ID tidak dikenal.'
+    });
   }
-  res.json({ success: true, config: sensorConfig });
+
+  res.json({
+    success: true,
+    config: sensorConfig
+  });
 });
 
 app.post('/api/config', (req, res) => {
   const t1 = Number(req.body?.t1);
   const t2 = Number(req.body?.t2);
 
-  if (!Number.isInteger(t1) || !Number.isInteger(t2) || t1 < 1 || t1 > 4095 || t2 < 0 || t2 > 4094 || t1 <= t2) {
+  if (
+    !Number.isInteger(t1) ||
+    !Number.isInteger(t2) ||
+    t1 < 1 ||
+    t1 > 4095 ||
+    t2 < 0 ||
+    t2 > 4094 ||
+    t1 <= t2
+  ) {
     return res.status(400).json({
       success: false,
       error: 'Ambang tidak valid. Pastikan 0 ≤ T2 < T1 ≤ 4095.'
@@ -386,28 +429,69 @@ app.post('/api/config', (req, res) => {
   }
 
   const nextConfig = { t1, t2 };
+
   try {
-    fs.writeFileSync(CONFIG_FILE, JSON.stringify(nextConfig, null, 2));
+    fs.writeFileSync(
+      CONFIG_FILE,
+      JSON.stringify(nextConfig, null, 2)
+    );
+
     sensorConfig = nextConfig;
-    tambahHistory(`Konfigurasi sensor diperbarui: T1 ${t1}, T2 ${t2}.`, 'blue');
-    res.json({ success: true, config: sensorConfig, message: 'Konfigurasi sensor berhasil disimpan.' });
+
+    tambahHistory(
+      `Konfigurasi sensor diperbarui: T1 ${t1}, T2 ${t2}.`,
+      'blue'
+    );
+
+    res.json({
+      success: true,
+      config: sensorConfig,
+      message: 'Konfigurasi sensor berhasil disimpan.'
+    });
+
   } catch (error) {
-    console.error('Gagal menyimpan konfigurasi sensor:', error);
-    res.status(500).json({ success: false, error: 'Konfigurasi gagal disimpan ke server.' });
+    console.error(
+      'Gagal menyimpan konfigurasi sensor:',
+      error
+    );
+
+    res.status(500).json({
+      success: false,
+      error: 'Konfigurasi gagal disimpan ke server.'
+    });
   }
 });
 
 // ==========================================
-// STATUS UNTUK DASHBOARD
+// STATUS BACKEND DAN ESP32
 // ==========================================
 
 app.get('/api/state', (req, res) => {
-  const online = lastReceived !== null &&
+  const backendOnline = true;
+
+  const deviceOnline =
+    lastReceived !== null &&
     Date.now() - lastReceived < 15000;
 
   res.json({
-    online,
+    backend: backendOnline,
+    backendStatus: 'connected',
+
+    online: deviceOnline,
+
+    device: {
+      id: DEVICE_ID,
+      online: deviceOnline,
+      lastReceived: lastReceived
+        ? new Date(lastReceived).toISOString()
+        : null
+    },
+
     last,
+    lastReceived: lastReceived
+      ? new Date(lastReceived).toISOString()
+      : null,
+
     history,
     readings,
     config: sensorConfig
@@ -424,6 +508,17 @@ app.post('/api/command', (req, res) => {
   if (!['open', 'close'].includes(cmd)) {
     return res.status(400).json({
       error: 'Perintah tidak valid.'
+    });
+  }
+
+  const deviceOnline =
+    lastReceived !== null &&
+    Date.now() - lastReceived < 15000;
+
+  if (!deviceOnline) {
+    return res.status(503).json({
+      success: false,
+      error: 'ESP32 sedang offline. Perintah tidak dikirim.'
     });
   }
 
@@ -466,6 +561,22 @@ app.get('/api/command', (req, res) => {
 });
 
 // ==========================================
+// HEALTH CHECK BACKEND
+// ==========================================
+
+app.get('/api/health', (req, res) => {
+  res.json({
+    success: true,
+    service: 'RainGuard',
+    backend: 'connected',
+    deviceOnline:
+      lastReceived !== null &&
+      Date.now() - lastReceived < 15000,
+    timestamp: new Date().toISOString()
+  });
+});
+
+// ==========================================
 // HALAMAN UTAMA
 // ==========================================
 
@@ -482,7 +593,8 @@ app.get('/', (req, res) => {
 app.listen(PORT, () => {
   console.log('================================');
   console.log('RainGuard Server aktif');
-  console.log(`http://localhost:${PORT}`);
+  console.log(`Port: ${PORT}`);
   console.log(`Web Push: ${webPushReady ? 'Aktif' : 'Belum aktif'}`);
+  console.log('Backend API siap digunakan.');
   console.log('================================');
 });
