@@ -3,109 +3,523 @@
 #include <ArduinoJson.h>
 #include <ESP32Servo.h>
 #include <time.h>
-#include "secrets.h"   // WIFI_SSID, WIFI_PASS, SERVER (file ini tidak di-commit)
+#include <cstring>
+#include "secrets.h"
 
-// ====== ISI BAGIAN INI ======
+// ==========================================
+// KONFIGURASI RAINGUARD
+// ==========================================
+
 const char* DEVICE_ID = "rainguard-01";
-const char* LOKASI    = "teras";
-int BATAS_PERINGATAN = 3300;  // peringatan awal  (isi dari hasil kalibrasi; makin basah nilai makin KECIL)
-int BATAS_HUJAN = 2500; // tutup otomatis   (isi dari hasil kalibrasi)
-// ============================
+const char* LOKASI = "teras";
 
-const int PIN_SENSOR = 34;      // wajib pin ADC1 (32-39), ADC2 mati saat Wi-Fi aktif
-const int PIN_SERVO  = 18;
-const int SUDUT_BUKA = 0, SUDUT_TUTUP = 90;
-const int N_VALIDASI = 3;       // T2 harus terbaca 3x berturut-turut (sekitar 1,5 detik)
+const int BATAS_KERING = 3300;
+const int BATAS_HUJAN = 2500;
+
+// ==========================================
+// KONFIGURASI PIN
+// ==========================================
+
+const int PIN_SENSOR = 34;
+const int PIN_SERVO = 18;
+
+// BATAS GERAK SERVO SG90
+const int SUDUT_BUKA = 180;
+const int SUDUT_TUTUP = 90;
+
+// Kecepatan gerakan servo
+const int LANGKAH_SERVO = 2;
+const int INTERVAL_SERVO = 20;
+
+// Validasi sensor
+const int N_VALIDASI = 3;
+const int INTERVAL_SENSOR = 50;
+
+// ==========================================
+// VARIABEL SISTEM
+// ==========================================
 
 Servo servo;
+
 volatile int nilai = 4095;
-volatile int sudut = SUDUT_BUKA, target = SUDUT_BUKA;
+volatile int sudut = SUDUT_BUKA;
+volatile int target = SUDUT_BUKA;
+
 volatile bool tolakBuka = false;
-volatile int perintah = 0;      // 1 = tutup, 2 = buka (dari dashboard)
-int hujanBeruntun = 0;
-unsigned long msSensor = 0, msServo = 0;
+volatile int perintah = 0;
+
+volatile int hujanBeruntun = 0;
+volatile int keringBeruntun = 0;
+
+unsigned long msSensor = 0;
+unsigned long msServo = 0;
+
 uint32_t urut = 0;
 
-// "hujan" hanya setelah T2 tervalidasi N kali berturut-turut (proposal 2.6.2 dan 2.6.3)
-const char* statusSensor() { int n = nilai; if (n <= T2 && hujanBeruntun >= N_VALIDASI) return "hujan"; return n <= T1 ? "peringatan" : "normal"; }
-const char* statusAtap() {
-  if (sudut == target) return sudut == SUDUT_TUTUP ? "tertutup" : "terbuka";
-  return target == SUDUT_TUTUP ? "menutup" : "membuka";
+// ==========================================
+// STATUS SENSOR
+// ==========================================
+
+const char* statusSensor() {
+
+  if (hujanBeruntun >= N_VALIDASI) {
+    return "hujan";
+  }
+
+  if (keringBeruntun >= N_VALIDASI) {
+    return "normal";
+  }
+
+  return "peringatan";
 }
+
+// ==========================================
+// STATUS ATAP
+// ==========================================
+
+const char* statusAtap() {
+
+  if (sudut == target) {
+
+    return sudut == SUDUT_TUTUP
+           ? "tertutup"
+           : "terbuka";
+  }
+
+  return target == SUDUT_TUTUP
+         ? "menutup"
+         : "membuka";
+}
+
+// ==========================================
+// WAKTU
+// ==========================================
+
 String waktuIso() {
+
   struct tm t;
-  if (!getLocalTime(&t, 0)) return "";   // NTP belum sinkron: server yang mengisi waktunya
-  char b[25]; strftime(b, sizeof b, "%Y-%m-%dT%H:%M:%SZ", &t);
+
+  if (!getLocalTime(&t, 0)) {
+    return "";
+  }
+
+  char b[25];
+
+  strftime(
+    b,
+    sizeof(b),
+    "%Y-%m-%dT%H:%M:%SZ",
+    &t
+  );
+
   return String(b);
 }
 
-void kirimData() {
-  JsonDocument d;
-  d["message_id"] = String(DEVICE_ID) + "-" + String(millis()) + "-" + String(urut++);
-  d["device_id"] = DEVICE_ID;  d["lokasi"] = LOKASI;
-  d["jenis"] = "rain_adc";     d["nilai"] = (int)nilai;  d["satuan"] = "adc";
-  d["timestamp"] = waktuIso(); d["valid"] = nilai > 0;
-  d["status"] = statusSensor(); d["atap"] = statusAtap(); d["sudut"] = (int)sudut;
-  d["t1"] = T1; d["t2"] = T2;  d["rssi"] = WiFi.RSSI();
-  if (tolakBuka) { d["info"] = "Perintah buka ditolak: sensor masih basah"; tolakBuka = false; }
-  String body; serializeJson(d, body);
-  HTTPClient h; h.setConnectTimeout(2000); h.setTimeout(2000);
-  h.begin(String(SERVER) + "/api/data");
-  h.addHeader("Content-Type", "application/json");
-  h.POST(body); h.end();
-}
+// ==========================================
+// KIRIM DATA SENSOR KE SERVER
+// ==========================================
 
-void ambilPerintah() {
-  HTTPClient h; h.setConnectTimeout(2000); h.setTimeout(2000);
-  h.begin(String(SERVER) + "/api/command?device_id=" + DEVICE_ID);
-  if (h.GET() == 200) {
-    JsonDocument d;
-    if (!deserializeJson(d, h.getString())) {
-      String c = d["command"] | "";
-      if (c == "close") perintah = 1; else if (c == "open") perintah = 2;
-    }
+void kirimData() {
+
+  JsonDocument d;
+
+  d["message_id"] =
+    String(DEVICE_ID) + "-" +
+    String(millis()) + "-" +
+    String(urut++);
+
+  d["device_id"] = DEVICE_ID;
+  d["lokasi"] = LOKASI;
+  d["jenis"] = "rain_adc";
+  d["nilai"] = (int)nilai;
+  d["satuan"] = "adc";
+
+  d["timestamp"] = waktuIso();
+  d["valid"] = nilai > 0;
+
+  d["status"] = statusSensor();
+  d["atap"] = statusAtap();
+  d["sudut"] = (int)sudut;
+
+  d["t1"] = BATAS_KERING;
+  d["t2"] = BATAS_HUJAN;
+
+  d["rssi"] = WiFi.RSSI();
+
+  if (tolakBuka) {
+
+    d["info"] =
+      "Perintah buka ditolak: sensor masih basah";
+
+    tolakBuka = false;
   }
+
+  String body;
+  serializeJson(d, body);
+
+  HTTPClient h;
+
+  h.setConnectTimeout(2000);
+  h.setTimeout(2000);
+
+  h.begin(String(SERVER) + "/api/data");
+
+  h.addHeader(
+    "Content-Type",
+    "application/json"
+  );
+
+  int kodeHTTP = h.POST(body);
+
+  Serial.printf(
+    "HTTP POST: %d\n",
+    kodeHTTP
+  );
+
+  if (kodeHTTP > 0) {
+
+    Serial.println("Respons server:");
+    Serial.println(h.getString());
+
+  } else {
+
+    Serial.println("Pengiriman gagal:");
+
+    Serial.println(
+      h.errorToString(kodeHTTP)
+    );
+  }
+
   h.end();
 }
 
-// Jaringan jalan di task terpisah (core 0): kalau Wi-Fi atau server macet, sensor dan servo tetap jalan
+// ==========================================
+// AMBIL PERINTAH DARI DASHBOARD
+// ==========================================
+
+void ambilPerintah() {
+
+  HTTPClient h;
+
+  h.setConnectTimeout(2000);
+  h.setTimeout(2000);
+
+  h.begin(
+    String(SERVER) +
+    "/api/command?device_id=" +
+    DEVICE_ID
+  );
+
+  int kodeHTTP = h.GET();
+
+  if (kodeHTTP == 200) {
+
+    JsonDocument d;
+
+    if (!deserializeJson(d, h.getString())) {
+
+      String c = d["command"] | "";
+
+      if (c == "close") {
+
+        perintah = 1;
+
+      }
+      else if (c == "open") {
+
+        perintah = 2;
+      }
+    }
+  }
+  else if (kodeHTTP < 0) {
+
+    Serial.printf(
+      "Gagal mengambil perintah: %s\n",
+      h.errorToString(kodeHTTP).c_str()
+    );
+  }
+
+  h.end();
+}
+
+// ==========================================
+// TASK JARINGAN
+// ==========================================
+
 void netTask(void*) {
+
   for (;;) {
-    if (WiFi.status() == WL_CONNECTED) { kirimData(); ambilPerintah(); }
+
+    if (WiFi.status() == WL_CONNECTED) {
+
+      kirimData();
+
+      ambilPerintah();
+    }
+
     vTaskDelay(3000 / portTICK_PERIOD_MS);
   }
 }
 
-void setup() {
-  Serial.begin(115200);
-  analogSetPinAttenuation(PIN_SENSOR, ADC_11db);
-  servo.attach(PIN_SERVO, 500, 2400);
-  servo.write(SUDUT_BUKA);
-  WiFi.mode(WIFI_STA); WiFi.setAutoReconnect(true); WiFi.begin(WIFI_SSID, WIFI_PASS);
-  configTime(0, 0, "pool.ntp.org");
-  xTaskCreatePinnedToCore(netTask, "net", 8192, NULL, 1, NULL, 0);
+// ==========================================
+// PEMBACAAN SENSOR DAN OTOMATISASI
+// ==========================================
+
+void prosesSensor() {
+
+  long total = 0;
+
+  for (int i = 0; i < 8; i++) {
+
+    total += analogRead(PIN_SENSOR);
+
+    delay(2);
+  }
+
+  nilai = total / 8;
+
+  // DETEKSI HUJAN
+
+  if (nilai <= BATAS_HUJAN) {
+
+    hujanBeruntun++;
+
+    keringBeruntun = 0;
+  }
+
+  // DETEKSI KERING
+
+  else if (nilai >= BATAS_KERING) {
+
+    keringBeruntun++;
+
+    hujanBeruntun = 0;
+  }
+
+  // KONDISI TRANSISI
+
+  else {
+
+    hujanBeruntun = 0;
+    keringBeruntun = 0;
+  }
+
+  // OTOMATIS MENUTUP
+
+  if (hujanBeruntun >= N_VALIDASI) {
+
+    if (target != SUDUT_TUTUP) {
+
+      target = SUDUT_TUTUP;
+
+      Serial.println(
+        "AUTO: Hujan terdeteksi, atap menutup"
+      );
+    }
+  }
+
+  // OTOMATIS MEMBUKA
+
+  else if (keringBeruntun >= N_VALIDASI) {
+
+    if (target != SUDUT_BUKA) {
+
+      target = SUDUT_BUKA;
+
+      Serial.println(
+        "AUTO: Sensor kering, atap membuka"
+      );
+    }
+  }
+
+  Serial.printf(
+    "ADC=%d | Hujan=%d | Kering=%d | Status=%s | Atap=%s | Sudut=%d\n",
+    (int)nilai,
+    (int)hujanBeruntun,
+    (int)keringBeruntun,
+    statusSensor(),
+    statusAtap(),
+    (int)sudut
+  );
 }
 
-void loop() {
+// ==========================================
+// PERINTAH MANUAL DASHBOARD
+// ==========================================
+
+void prosesPerintahManual() {
+
+  int cmd = perintah;
+
+  if (cmd == 0) {
+    return;
+  }
+
+  perintah = 0;
+
+  // TUTUP MANUAL
+
+  if (cmd == 1) {
+
+    target = SUDUT_TUTUP;
+
+    hujanBeruntun = 0;
+    keringBeruntun = 0;
+
+    Serial.println(
+      "MANUAL: Atap diperintahkan menutup"
+    );
+
+    Serial.println(
+      "Sensor otomatis tetap aktif"
+    );
+  }
+
+  // BUKA MANUAL
+
+  else if (cmd == 2) {
+
+    if (keringBeruntun >= N_VALIDASI) {
+
+      target = SUDUT_BUKA;
+
+      Serial.println(
+        "MANUAL: Atap diperintahkan membuka"
+      );
+
+    } else {
+
+      tolakBuka = true;
+
+      Serial.println(
+        "MANUAL DITOLAK: Sensor belum memastikan kondisi kering"
+      );
+    }
+  }
+}
+
+// ==========================================
+// GERAKAN SERVO KANAN DAN KIRI
+// ==========================================
+
+void gerakkanServo() {
+
   unsigned long now = millis();
-  if (now - msSensor >= 500) {
-    msSensor = now;
-    long s = 0;
-    for (int i = 0; i < 8; i++) { s += analogRead(PIN_SENSOR); delay(2); }
-    nilai = s / 8;
-    hujanBeruntun = (nilai <= T2) ? hujanBeruntun + 1 : 0;
-    if (hujanBeruntun >= N_VALIDASI && target != SUDUT_TUTUP) { target = SUDUT_TUTUP; Serial.println("AUTO: atap menutup"); }
-    Serial.printf("ADC=%d status=%s atap=%s wifi=%d\n", (int)nilai, statusSensor(), statusAtap(), WiFi.status() == WL_CONNECTED);
-  }
-  if (perintah) {   // skenario 8: buka atap hanya jika kondisi sistem memungkinkan (sensor kering)
-    if (perintah == 1) target = SUDUT_TUTUP;
-    else if (strcmp(statusSensor(), "normal") == 0) target = SUDUT_BUKA;
-    else tolakBuka = true;
-    perintah = 0;
-  }
-  if (now - msServo >= 20 && sudut != target) {
+
+  if (
+    now - msServo >= INTERVAL_SERVO &&
+    sudut != target
+  ) {
+
     msServo = now;
-    sudut = sudut + ((target > sudut) ? 2 : -2);
+
+    // Bergerak menuju sudut target
+
+    if (target > sudut) {
+
+      sudut += LANGKAH_SERVO;
+
+      if (sudut > target) {
+        sudut = target;
+      }
+
+    } else {
+
+      sudut -= LANGKAH_SERVO;
+
+      if (sudut < target) {
+        sudut = target;
+      }
+    }
+
     servo.write(sudut);
+
+    Serial.printf(
+      "SERVO: Sudut sekarang %d derajat\n",
+      (int)sudut
+    );
   }
+}
+
+// ==========================================
+// SETUP
+// ==========================================
+
+void setup() {
+
+  Serial.begin(115200);
+
+  analogSetPinAttenuation(
+    PIN_SENSOR,
+    ADC_11db
+  );
+
+  servo.attach(
+    PIN_SERVO,
+    500,
+    2400
+  );
+
+  // Posisi awal servo
+  servo.write(SUDUT_BUKA);
+
+  WiFi.mode(WIFI_STA);
+
+  WiFi.setAutoReconnect(true);
+
+  WiFi.begin(
+    WIFI_SSID,
+    WIFI_PASS
+  );
+
+  configTime(
+    0,
+    0,
+    "pool.ntp.org"
+  );
+
+  xTaskCreatePinnedToCore(
+    netTask,
+    "net",
+    8192,
+    NULL,
+    1,
+    NULL,
+    0
+  );
+
+  Serial.println("================================");
+  Serial.println("RAINGUARD DIMULAI");
+  Serial.println("Servo: Gerakan kanan-kiri");
+  Serial.println("Sudut buka: 30 derajat");
+  Serial.println("Sudut tutup: 100 derajat");
+  Serial.println("Sensor otomatis aktif");
+  Serial.println("Kontrol manual aktif");
+  Serial.println("================================");
+}
+
+// ==========================================
+// LOOP UTAMA
+// ==========================================
+
+void loop() {
+
+  unsigned long now = millis();
+
+  // SENSOR SETIAP 50 MILIDETIK
+
+  if (now - msSensor >= INTERVAL_SENSOR) {
+
+    msSensor = now;
+
+    prosesSensor();
+  }
+
+  // PERINTAH DASHBOARD
+
+  prosesPerintahManual();
+
+  // GERAKAN SERVO
+
+  gerakkanServo();
 }
